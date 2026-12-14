@@ -31,7 +31,7 @@ export function Header({
                 className={`h-3.5 w-3.5 shrink-0 ${
                   saveState === 'saving'
                     ? 'animate-pulse text-[var(--accent)]'
-                    : 'text-emerald-500'
+                    : 'animate-save-pop text-emerald-500'
                 }`}
               />
               <span>

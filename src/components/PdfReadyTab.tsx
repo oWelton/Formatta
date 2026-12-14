@@ -368,7 +368,7 @@ export function PdfReadyTab({
             className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
               hasAnyWarning
                 ? 'bg-amber-100 text-amber-800'
-                : 'bg-emerald-100 text-emerald-800'
+                : 'animate-ready-glow animate-pill-pop bg-emerald-100 text-emerald-800'
             }`}
           >
             {hasAnyWarning ? 'Ver pendências' : 'Pronto! 💖'}

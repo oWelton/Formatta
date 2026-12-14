@@ -158,9 +158,9 @@ export function CoverTab({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onSelectTemplate(opt.id)}
-                className={`min-h-[46px] rounded-xl px-2 py-2 text-center text-xs font-bold leading-tight transition ${
+                className={`min-h-[46px] rounded-xl px-2 py-2 text-center text-xs font-bold leading-tight transition active:scale-95 ${
                   active
-                    ? 'bg-[var(--accent)] text-white shadow-sm'
+                    ? 'animate-pill-pop bg-[var(--accent)] text-white shadow-sm'
                     : 'text-[var(--accent-deep)] hover:bg-white/70'
                 }`}
               >
@@ -184,9 +184,9 @@ export function CoverTab({
               type="button"
               id="cover-font-sans"
               onClick={() => onChangeFont('sans')}
-              className={`min-h-[36px] rounded-lg px-3 text-xs font-bold transition ${
+              className={`min-h-[36px] rounded-lg px-3 text-xs font-bold transition active:scale-95 ${
                 font === 'sans'
-                  ? 'bg-white text-[var(--accent-mid)] shadow-sm'
+                  ? 'animate-pill-pop bg-white text-[var(--accent-mid)] shadow-sm'
                   : 'text-[#6B7280] hover:text-[#1F2937]'
               }`}
             >
@@ -196,9 +196,9 @@ export function CoverTab({
               type="button"
               id="cover-font-serif"
               onClick={() => onChangeFont('serif')}
-              className={`min-h-[36px] rounded-lg px-3 font-serif text-xs font-bold transition ${
+              className={`min-h-[36px] rounded-lg px-3 font-serif text-xs font-bold transition active:scale-95 ${
                 font === 'serif'
-                  ? 'bg-white text-[var(--accent-mid)] shadow-sm'
+                  ? 'animate-pill-pop bg-white text-[var(--accent-mid)] shadow-sm'
                   : 'text-[#6B7280] hover:text-[#1F2937]'
               }`}
             >

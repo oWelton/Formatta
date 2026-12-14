@@ -564,6 +564,68 @@
   animation: guideSpeechPop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+@keyframes accordionReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-accordion-open {
+  transform-origin: top center;
+  animation: accordionReveal 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pillPop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pill-pop {
+  animation: pillPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes savePop {
+  0% {
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-save-pop {
+  animation: savePop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes readyGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.14);
+  }
+}
+
+.animate-ready-glow {
+  animation: readyGlow 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-heart,
   .animate-orb,
@@ -581,6 +643,10 @@
   .animate-nav-rise,
   .animate-lully-enter,
   .animate-guide-pop,
+  .animate-accordion-open,
+  .animate-pill-pop,
+  .animate-save-pop,
+  .animate-ready-glow,
   .btn-shimmer::after {
     animation: none !important;
   }

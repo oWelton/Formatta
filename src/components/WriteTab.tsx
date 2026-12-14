@@ -1128,7 +1128,7 @@ export function WriteTab({
             </div>
 
             {isExpanded && (
-              <div className="space-y-4 border-t border-[#FCE7F3] px-4 pb-5 pt-4">
+              <div className="animate-accordion-open space-y-4 border-t border-[#FCE7F3] px-4 pb-5 pt-4">
                 {!section.isDefault && (
                   <div className="flex items-center gap-2">
                     <input
