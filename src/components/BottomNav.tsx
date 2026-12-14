@@ -31,7 +31,7 @@ export function BottomNav({
   ];
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-2.5 safe-bottom">
+    <div className="animate-nav-rise pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-2.5 safe-bottom">
       <nav
         aria-label="Navegação principal"
         className="pointer-events-auto mx-auto grid max-w-xl grid-cols-3 gap-1.5 rounded-3xl border border-[var(--accent-border)] bg-white/95 p-1.5 backdrop-blur-md shadow-[0_8px_28px_-6px_rgba(236,72,153,0.2)]"

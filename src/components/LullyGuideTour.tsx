@@ -24,67 +24,46 @@ interface GuideStep {
   tabLabel?: string;
   icon: typeof Sparkles;
   speech: string;
-  tips: string[];
 }
 
 const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'welcome',
-    badge: 'Passo 1 de 4',
+    badge: '1 de 4',
     title: 'Oi! Eu sou a Lully 💖',
     icon: Sparkles,
     speech:
-      'Fui criada com muito carinho pelo Welton para ser a sua guia e ajudante aqui no Formatta! Meu intuito é tirar todo o peso das normas ABNT das suas costas.',
-    tips: [
-      'O Welton me criou para transformar relatórios, trabalhos e slides em algo rápido, fofo e sem estresse — direto pelo celular.',
-      'Eu cuido da formatação ABNT (margens, capa, sumário, referências e medidas) para você focar só no conteúdo.',
-      'Sempre que quiser aprender uma tela ou pedir ajuda no texto, é só tocar em mim aqui no cantinho direito!',
-    ],
+      'Fui criada pelo Welton pra ser sua guia aqui no Formatta! Em 4 passinhos eu te mostro como fazer seu trabalho na ABNT sem estresse — tudo pelo celular.',
   },
   {
     id: 'capa',
-    badge: 'Passo 2 de 4 • Aba Capa',
-    title: '1. Monte a Capa e Folha de Rosto',
+    badge: '2 de 4 • Capa',
+    title: '1. Preencha a Capa ✨',
     tab: 'capa',
     tabLabel: 'Capa',
     icon: BookOpen,
     speech:
-      'Aqui na aba Capa você escolhe o tipo de trabalho e preenche seus dados uma única vez ✨',
-    tips: [
-      'Escolha lá em cima: Relatório de Aula Prática, Trabalho Acadêmico ou Resenha.',
-      'Instituição, Curso, Autora e Cidade ficam salvos para os próximos trabalhos.',
-      'Se for em grupo, adicione os nomes das colegas em ordem alfabética.',
-    ],
+      'Escolha o tipo de trabalho lá em cima e preencha seus dados. Instituição, Curso, Autora e Cidade ficam salvos pros próximos trabalhos!',
   },
   {
     id: 'escrever',
-    badge: 'Passo 3 de 4 • Aba Escrever',
-    title: '2. Escreva ou cole fotos e tabelas',
+    badge: '3 de 4 • Escrever',
+    title: '2. Escreva ou cole tudo 💕',
     tab: 'escrever',
     tabLabel: 'Escrever',
     icon: PenLine,
     speech:
-      'Toque em cada seção para abrir e escrever. Pode colar anotações normais que eu ajusto tudo! 💕',
-    tips: [
-      'Use + Foto (ou cole direto da área de transferência) para inserir figuras numeradas.',
-      'Use + Tabela para colar dados direto do Excel/CSV no padrão ABNT/IBGE.',
-      'Espaços duplos, vírgulas e medidas (como 10 mL e 25 °C) são corrigidos sozinhos!',
-    ],
+      'Toque numa seção pra escrever. Pode usar + Foto, + Tabela (cole direto do Excel!) e eu ajusto vírgulas, espaços e medidas (10 mL, 25 °C) sozinha!',
   },
   {
     id: 'pdf',
-    badge: 'Passo 4 de 4 • Aba Exportar',
-    title: '3. Confira, baixe ou apresente! 🎀',
+    badge: '4 de 4 • Exportar',
+    title: '3. Confira, baixe ou apresente 🎀',
     tab: 'pdf',
     tabLabel: 'Exportar',
     icon: FileCheck2,
     speech:
-      'Hora de brilhar! Veja a prévia real das páginas antes de salvar ou gerar seus slides 🌸',
-    tips: [
-      'Confira Capa, Folha de Rosto, Sumário e numeração ABNT na prévia.',
-      'Baixe o PDF ABNT ou envie direto pro WhatsApp com 1 toque.',
-      'Gere Slides (.pptx) com suas falas nas anotações e treine no modo Ensaiar Apresentação!',
-    ],
+      'Veja a prévia real do PDF com Capa, Sumário e numeração ABNT, envie pro WhatsApp ou gere Slides (.pptx) com modo Ensaiar Apresentação!',
   },
 ];
 
@@ -109,105 +88,80 @@ export function LullyGuideTour({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F2937]/45 p-3 pb-5 backdrop-blur-[2px] sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Guia da Lully — Como usar o Formatta"
+      className="pointer-events-none fixed inset-x-0 bottom-[162px] z-30 mx-auto flex max-w-2xl justify-end px-3"
+      role="region"
+      aria-label="Guia passo a passo da Lully"
     >
-      <div className="w-full max-w-md animate-msg-in rounded-3xl border-2 border-[var(--accent-border-strong)] bg-white p-5 shadow-[0_20px_50px_-10px_rgba(236,72,153,0.38)]">
-        {/* Topo com badge e botão fechar */}
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-extrabold text-[var(--accent-deep)]">
-            <Icon className="h-3.5 w-3.5 text-[var(--accent)]" />
+      <div
+        key={current.id}
+        className="pointer-events-auto animate-guide-pop relative w-full max-w-[330px] rounded-3xl border-2 border-[var(--accent-border-strong)] bg-white/95 p-4 shadow-[0_16px_40px_-8px_rgba(236,72,153,0.34)] backdrop-blur-md"
+      >
+        {/* Rabicho apontando para a Lully no cantinho direito */}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-2 right-7 h-3.5 w-3.5 rotate-45 border-b-2 border-r-2 border-[var(--accent-border-strong)] bg-white"
+        />
+
+        {/* Topo do balãozinho */}
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-deep)]">
+            <Icon className="h-3 w-3 text-[var(--accent)]" />
             {current.badge}
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar guia da Lully"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6B7280] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent-deep)]"
+            className="flex h-7 w-7 items-center justify-center rounded-xl text-[#6B7280] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent-deep)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Cabeçalho com Lully animada e balão */}
-        <div className="flex items-start gap-3">
-          <div className="relative shrink-0">
-            <div
-              aria-hidden="true"
-              className="animate-aura-pulse absolute inset-0 rounded-full bg-pink-200/70 blur-md"
-            />
-            <img
-              src="/mascot.png"
-              alt="Lully"
-              className="relative h-16 w-16 animate-bunny-alive rounded-2xl bg-[var(--accent-soft)] p-1 object-contain"
-            />
+        <h2 className="text-sm font-extrabold text-[#1F2937]">
+          {current.title}
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+          {current.speech}
+        </p>
+
+        {/* Pontinhos dos passos */}
+        <div className="my-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            {GUIDE_STEPS.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => goToStep(idx)}
+                aria-label={`Ir para passo ${idx + 1}`}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === stepIndex
+                    ? 'w-6 bg-[var(--accent)]'
+                    : 'w-2 bg-[var(--accent-border-strong)] hover:bg-[var(--accent)]/50'
+                }`}
+              />
+            ))}
           </div>
 
-          <div className="min-w-0 flex-1">
-            <h2 className="text-base font-extrabold leading-snug text-[#1F2937]">
-              {current.title}
-            </h2>
-            <p className="mt-1 rounded-2xl rounded-tl-sm border border-[var(--accent-border)] bg-[var(--canvas-bg)] px-3 py-2 text-xs font-medium leading-relaxed text-[#4B5563]">
-              {current.speech}
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-[11px] font-bold text-[#6B7280] hover:text-[var(--accent-mid)]"
+          >
+            Pular
+          </button>
         </div>
 
-        {/* Lista de dicas práticas do passo */}
-        <ul className="mt-4 space-y-2">
-          {current.tips.map((tip) => (
-            <li
-              key={tip}
-              className="flex items-start gap-2 rounded-2xl border border-[var(--accent-border)] bg-white px-3 py-2 text-xs leading-relaxed text-[#374151]"
-            >
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent)]"
-              >
-                ✦
-              </span>
-              <span>{tip}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Indicadores clicáveis dos passos */}
-        <div className="my-4 flex items-center justify-center gap-2">
-          {GUIDE_STEPS.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => goToStep(idx)}
-              aria-label={`Ir para ${s.badge}`}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                idx === stepIndex
-                  ? 'w-8 bg-[var(--accent)]'
-                  : 'w-2.5 bg-[var(--accent-border-strong)] hover:bg-[var(--accent)]/50'
-              }`}
-            />
-          ))}
-        </div>
-
-        {/* Navegação entre passos */}
+        {/* Botões compactos */}
         <div className="flex items-center gap-2">
-          {isFirst ? (
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-soft min-h-[44px] flex-1 rounded-2xl px-4 py-2.5 text-sm font-bold"
-            >
-              Pular guia
-            </button>
-          ) : (
+          {!isFirst && (
             <button
               type="button"
               onClick={() => goToStep(stepIndex - 1)}
-              className="btn-soft inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-bold"
+              className="btn-soft inline-flex min-h-[38px] items-center justify-center gap-1 rounded-2xl px-3 py-1.5 text-xs font-bold"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Anterior</span>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Voltar</span>
             </button>
           )}
 
@@ -219,9 +173,9 @@ export function LullyGuideTour({
                 onNavigateTab('capa');
                 onClose();
               }}
-              className="btn-primary inline-flex min-h-[44px] flex-[1.4] items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-bold"
+              className="btn-primary inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-bold"
             >
-              <Check className="h-4 w-4" />
+              <Check className="h-3.5 w-3.5" />
               <span>Entendi, começar!</span>
             </button>
           ) : (
@@ -229,14 +183,14 @@ export function LullyGuideTour({
               type="button"
               id="btn-next-lully-guide"
               onClick={() => goToStep(stepIndex + 1)}
-              className="btn-primary inline-flex min-h-[44px] flex-[1.4] items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-bold"
+              className="btn-primary inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-bold"
             >
               <span>
                 {GUIDE_STEPS[stepIndex + 1]?.tabLabel
-                  ? `Ver aba ${GUIDE_STEPS[stepIndex + 1].tabLabel}`
-                  : 'Próximo passo'}
+                  ? `Ver ${GUIDE_STEPS[stepIndex + 1].tabLabel}`
+                  : 'Próximo'}
               </span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}
         </div>

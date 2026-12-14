@@ -14,7 +14,7 @@ export function Header({
   onOpenHelp,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--accent-border)] bg-[var(--canvas-bg)]/95 backdrop-blur-md safe-top">
+    <header className="animate-app-header sticky top-0 z-30 border-b border-[var(--accent-border)] bg-[var(--canvas-bg)]/95 backdrop-blur-md safe-top">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 pb-3 pt-1">
         <div className="flex min-w-0 items-center gap-2.5">
           <img

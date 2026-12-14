@@ -336,7 +336,7 @@ export function App() {
         onOpenHelp={() => setShowOnboarding(true)}
       />
 
-      <main className="relative z-10 mx-auto max-w-2xl px-4 pb-28 pt-4">
+      <main className="animate-app-stage relative z-10 mx-auto max-w-2xl px-4 pb-28 pt-4">
         <div key={activeTab} className="animate-tab-enter">
           {activeTab === 'capa' && (
             <CoverTab
@@ -410,6 +410,7 @@ export function App() {
 
       <MascotWalker
         activeTab={activeTab}
+        isGuideActive={showOnboarding}
         onOpenLully={(initialPrompt) => {
           setLullyInitialPrompt(initialPrompt);
           setShowLully(true);

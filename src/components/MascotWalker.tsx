@@ -64,12 +64,14 @@ const QUICK_CHIPS = [
 
 interface MascotWalkerProps {
   activeTab: TabId;
+  isGuideActive?: boolean;
   onOpenLully: (initialPrompt?: string) => void;
   onStartGuide: () => void;
 }
 
 export function MascotWalker({
   activeTab,
+  isGuideActive = false,
   onOpenLully,
   onStartGuide,
 }: MascotWalkerProps) {
@@ -301,9 +303,9 @@ export function MascotWalker({
       )}
 
       {/* Lully fixa no cantinho direito (sem atrapalhar textos e botões) */}
-      <div className="relative flex flex-col items-end">
+      <div className="animate-lully-enter relative flex flex-col items-end">
         {/* Balãozinho clicável flutuante */}
-        {message && !showQuickBox && (
+        {message && !showQuickBox && !isGuideActive && (
           <button
             type="button"
             id="btn-lully-bubble"
@@ -389,7 +391,7 @@ export function MascotWalker({
             className={`relative z-10 h-13 w-13 object-contain drop-shadow-[0_3px_6px_rgba(236,72,153,0.28)] ${
               isJumping
                 ? 'animate-bunny-jump'
-                : message
+                : message || isGuideActive
                   ? 'animate-bunny-call'
                   : 'animate-bunny-alive'
             }`}
