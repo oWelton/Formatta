@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  AlertTriangle,
   BookMarked,
   Camera,
   CheckCircle2,
@@ -354,85 +353,127 @@ export function PdfReadyTab({
 
   return (
     <section className="space-y-4" aria-label="Exportar">
-      {/* Pré-checagem gentil */}
-      {hasAnyWarning ? (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-900">
-          <p className="mb-2 flex items-center gap-1.5 font-bold text-amber-800">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-            <span>Dicas antes de baixar (toque para corrigir):</span>
+      {/* Checklist Final antes de Baixar */}
+      <div className="card-surface rounded-3xl p-4">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[#1F2937]">
+            <CheckCircle2
+              className={`h-4 w-4 shrink-0 ${
+                hasAnyWarning ? 'text-amber-500' : 'text-emerald-500'
+              }`}
+            />
+            <span>Checklist Final antes de Baixar</span>
           </p>
-          <ul className="space-y-1.5">
-            {!stats.hasTitle && (
-              <li>
-                <button
-                  type="button"
-                  onClick={onJumpToCover}
-                  className="text-left font-medium underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
-                >
-                  • Faltou preencher o Título do trabalho na Capa.
-                </button>
-              </li>
-            )}
-            {!stats.hasAnyAuthor && (
-              <li>
-                <button
-                  type="button"
-                  onClick={onJumpToCover}
-                  className="text-left font-medium underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
-                >
-                  • Faltou preencher o Nome da Autora na Capa.
-                </button>
-              </li>
-            )}
-            {stats.missingRefsForCitations && (
-              <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onJumpToSection(doc.sections[0]?.id ?? 'sec_intro')
-                  }
-                  className="text-left font-medium underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
-                >
-                  • Você citou autores no texto, mas ainda não adicionou nenhuma
-                  Referência.
-                </button>
-              </li>
-            )}
-            {stats.textIssues.map((issue, idx) => (
-              <li key={idx}>
-                <button
-                  type="button"
-                  onClick={() => onJumpToSection(issue.sectionId)}
-                  className="text-left font-medium underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
-                >
-                  • {issue.message}
-                </button>
-              </li>
-            ))}
-            {stats.emptySections.length > 0 && (
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onJumpToSection(stats.emptySections[0].id)}
-                  className="text-left font-medium underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
-                >
-                  • A seção &ldquo;{stats.emptySections[0].number}.{' '}
-                  {stats.emptySections[0].title}&rdquo; ainda está vazia
-                  {stats.emptySections.length > 1
-                    ? ` (e mais ${stats.emptySections.length - 1})`
-                    : ''}
-                  .
-                </button>
-              </li>
-            )}
-          </ul>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+              hasAnyWarning
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-emerald-100 text-emerald-800'
+            }`}
+          >
+            {hasAnyWarning ? 'Ver pendências' : 'Pronto! 💖'}
+          </span>
         </div>
-      ) : (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-          <span>Tudo preenchido! Seu trabalho está completo para entregar.</span>
-        </div>
-      )}
+
+        <ul className="space-y-1.5 text-xs">
+          <li>
+            <button
+              type="button"
+              onClick={onJumpToCover}
+              className={`flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition ${
+                stats.hasTitle && stats.hasAnyAuthor
+                  ? 'bg-emerald-50/70 text-emerald-900'
+                  : 'bg-amber-50 text-amber-900 hover:bg-amber-100/80'
+              }`}
+            >
+              <span className="font-semibold">
+                {stats.hasTitle && stats.hasAnyAuthor ? '✅' : '⚠️'} Capa (Título
+                e Autora)
+              </span>
+              <span className="text-[11px] font-bold">
+                {stats.hasTitle && stats.hasAnyAuthor ? 'OK' : 'Preencher'}
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              onClick={() =>
+                onJumpToSection(
+                  stats.emptySections[0]?.id ??
+                    doc.sections[0]?.id ??
+                    'sec_intro',
+                )
+              }
+              className={`flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition ${
+                stats.emptySections.length === 0
+                  ? 'bg-emerald-50/70 text-emerald-900'
+                  : 'bg-amber-50 text-amber-900 hover:bg-amber-100/80'
+              }`}
+            >
+              <span className="font-semibold">
+                {stats.emptySections.length === 0 ? '✅' : '⚠️'} Seções
+                preenchidas ({doc.sections.length - stats.emptySections.length}/
+                {doc.sections.length})
+              </span>
+              <span className="text-[11px] font-bold">
+                {stats.emptySections.length === 0 ? 'OK' : 'Completar'}
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              onClick={() =>
+                onJumpToSection(
+                  stats.textIssues[0]?.sectionId ??
+                    doc.sections[0]?.id ??
+                    'sec_intro',
+                )
+              }
+              className={`flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition ${
+                stats.textIssues.length === 0
+                  ? 'bg-emerald-50/70 text-emerald-900'
+                  : 'bg-amber-50 text-amber-900 hover:bg-amber-100/80'
+              }`}
+            >
+              <span className="font-semibold">
+                {stats.textIssues.length === 0 ? '✅' : '⚠️'} Revisão ABNT
+                (aspas, parênteses e frases)
+              </span>
+              <span className="text-[11px] font-bold">
+                {stats.textIssues.length === 0
+                  ? 'OK'
+                  : `${stats.textIssues.length} aviso(s)`}
+              </span>
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              onClick={() =>
+                onJumpToSection(doc.sections[0]?.id ?? 'sec_intro')
+              }
+              className={`flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left transition ${
+                !stats.missingRefsForCitations
+                  ? 'bg-emerald-50/70 text-emerald-900'
+                  : 'bg-amber-50 text-amber-900 hover:bg-amber-100/80'
+              }`}
+            >
+              <span className="font-semibold">
+                {!stats.missingRefsForCitations ? '✅' : '⚠️'} Referências
+                bibliográficas ({doc.references.length})
+              </span>
+              <span className="text-[11px] font-bold">
+                {!stats.missingRefsForCitations ? 'OK' : 'Adicionar'}
+              </span>
+            </button>
+          </li>
+        </ul>
+      </div>
 
       {/* Pré-visualização Real Paginada */}
       <PdfCanvasPreview

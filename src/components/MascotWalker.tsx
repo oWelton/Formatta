@@ -65,6 +65,7 @@ const QUICK_CHIPS = [
 interface MascotWalkerProps {
   activeTab: TabId;
   isGuideActive?: boolean;
+  celebrationEvent?: { id: number; text: string } | null;
   onOpenLully: (initialPrompt?: string) => void;
   onStartGuide: () => void;
 }
@@ -72,6 +73,7 @@ interface MascotWalkerProps {
 export function MascotWalker({
   activeTab,
   isGuideActive = false,
+  celebrationEvent = null,
   onOpenLully,
   onStartGuide,
 }: MascotWalkerProps) {
@@ -88,6 +90,27 @@ export function MascotWalker({
   useEffect(() => {
     quickBoxOpenRef.current = showQuickBox;
   }, [showQuickBox]);
+
+  // Comemoração especial da Lully quando a usuária bate a meta ou conclui as seções
+  useEffect(() => {
+    if (!celebrationEvent) return;
+    setJumpKey((k) => k + 1);
+    setIsJumping(true);
+    if (jumpTimerRef.current !== null) {
+      window.clearTimeout(jumpTimerRef.current);
+    }
+    jumpTimerRef.current = window.setTimeout(() => {
+      setIsJumping(false);
+    }, 850);
+
+    setMessage(celebrationEvent.text);
+    if (msgTimerRef.current !== null) {
+      window.clearTimeout(msgTimerRef.current);
+    }
+    msgTimerRef.current = window.setTimeout(() => {
+      setMessage(null);
+    }, 6500);
+  }, [celebrationEvent]);
 
   // Dica contextual sempre que mudar de aba e lembretes periódicos gentis
   useEffect(() => {

@@ -11,6 +11,7 @@ import {
   ChevronUp,
   FileText,
   FlaskConical,
+  History,
   Lightbulb,
   Mic,
   Paperclip,
@@ -19,6 +20,7 @@ import {
   Quote,
   Search,
   Sparkles,
+  Square,
   Star,
   Table2,
   Target,
@@ -29,6 +31,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AbstractData,
   AnnexItem,
+  DocVersionSnapshot,
   ReferenceItem,
   Section,
   SectionBlock,
@@ -73,6 +76,9 @@ interface WriteTabProps {
   onRestoreReferences: (refs: ReferenceItem[]) => void;
   onChangeAnnexes: (annexes: AnnexItem[]) => void;
   onChangeGoal: (goal: WritingGoal) => void;
+  versionHistory?: DocVersionSnapshot[];
+  onSaveSnapshot?: (label: string) => void;
+  onRestoreSnapshot?: (snapshotId: string) => void;
 }
 
 type ModalTarget =
@@ -151,11 +157,15 @@ export function WriteTab({
   onRestoreReferences,
   onChangeAnnexes,
   onChangeGoal,
+  versionHistory = [],
+  onSaveSnapshot,
+  onRestoreSnapshot,
 }: WriteTabProps) {
   const [modalTarget, setModalTarget] = useState<ModalTarget>(null);
   const [showRefsCard, setShowRefsCard] = useState(false);
   const [showAnnexesCard, setShowAnnexesCard] = useState(annexes.length > 0);
   const [showGoalEditor, setShowGoalEditor] = useState(goal.type !== 'none');
+  const [showHistoryPanel, setShowHistoryPanel] = useState(false);
   const [showAbstractCard, setShowAbstractCard] = useState(abstract.enabled);
   const [openStartersId, setOpenStartersId] = useState<string | null>(null);
   const [favoriteRefs, setFavoriteRefs] = useState<ReferenceItem[]>(() =>
@@ -163,6 +173,9 @@ export function WriteTab({
   );
   const [undoEntry, setUndoEntry] = useState<UndoEntry | null>(null);
   const undoTimerRef = useRef<number | null>(null);
+  const [listeningTarget, setListeningTarget] = useState<string | null>(null);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
 
   const totalStats = useMemo(() => {
     const texts = [
@@ -179,6 +192,7 @@ export function WriteTab({
     if (!findText) return;
     const escaped = findText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(escaped, 'g');
+    onSaveSnapshot?.(`Antes de trocar "${findText}" por "${replaceText}"`);
     pushUndo({
       label: `Substituição "${findText}" → "${replaceText}"`,
       kind: 'sections',
@@ -200,10 +214,125 @@ export function WriteTab({
     setModalTarget(null);
   }
 
+  function stopVoiceDictation() {
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // ignore
+    }
+    recognitionRef.current = null;
+    setListeningTarget(null);
+  }
+
+  function toggleVoiceDictation(sectionId: string, subsectionId?: string) {
+    const targetKey = subsectionId
+      ? `${sectionId}:${subsectionId}`
+      : sectionId;
+
+    if (listeningTarget === targetKey) {
+      stopVoiceDictation();
+      return;
+    }
+
+    stopVoiceDictation();
+    setVoiceNotice(null);
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        continuous: boolean;
+        interimResults: boolean;
+        onresult: ((e: {
+          resultIndex: number;
+          results: ArrayLike<{
+            isFinal: boolean;
+            0: { transcript: string };
+          }>;
+        }) => void) | null;
+        onerror: ((e: { error: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        continuous: boolean;
+        interimResults: boolean;
+        onresult: ((e: {
+          resultIndex: number;
+          results: ArrayLike<{
+            isFinal: boolean;
+            0: { transcript: string };
+          }>;
+        }) => void) | null;
+        onerror: ((e: { error: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceNotice(
+        'Ditado direto não suportado neste navegador — use o microfone do teclado do celular.',
+      );
+      return;
+    }
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = 'pt-BR';
+      rec.continuous = true;
+      rec.interimResults = false;
+
+      rec.onresult = (event) => {
+        let spoken = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          if (res.isFinal) {
+            spoken += `${res[0].transcript} `;
+          }
+        }
+        const trimmed = spoken.trim();
+        if (trimmed) {
+          handleInsertText(sectionId, trimmed, subsectionId);
+        }
+      };
+
+      rec.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          setVoiceNotice(
+            'Permita o acesso ao microfone no navegador para ditar por voz.',
+          );
+        } else if (event.error !== 'aborted') {
+          setVoiceNotice('Não foi possível ouvir agora. Tente novamente.');
+        }
+        setListeningTarget(null);
+      };
+
+      rec.onend = () => {
+        setListeningTarget((curr) => (curr === targetKey ? null : curr));
+      };
+
+      recognitionRef.current = rec;
+      setListeningTarget(targetKey);
+      rec.start();
+    } catch {
+      setVoiceNotice('Não foi possível iniciar o microfone neste aparelho.');
+      setListeningTarget(null);
+    }
+  }
+
   useEffect(() => {
     return () => {
       if (undoTimerRef.current !== null) {
         window.clearTimeout(undoTimerRef.current);
+      }
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
       }
     };
   }, []);
@@ -633,7 +762,7 @@ export function WriteTab({
 
       {/* Barra rápida: Buscar/Trocar e Meta do professor */}
       <div className="card-surface rounded-3xl p-3.5">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             id="btn-open-find-replace"
@@ -657,7 +786,60 @@ export function WriteTab({
                 : 'Meta do professor'}
             </span>
           </button>
+
+          {versionHistory.length > 0 && (
+            <button
+              type="button"
+              id="btn-toggle-history"
+              onClick={() => setShowHistoryPanel((v) => !v)}
+              className="btn-soft flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold"
+            >
+              <History className="h-3.5 w-3.5 shrink-0" />
+              <span>Voltar ({versionHistory.length})</span>
+            </button>
+          )}
         </div>
+
+        {showHistoryPanel && versionHistory.length > 0 && (
+          <div className="mt-3 space-y-2 border-t border-[var(--accent-border)] pt-3">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#6B7280]">
+              Histórico de Versões (Voltar no tempo)
+            </p>
+            <div className="space-y-1.5">
+              {versionHistory.map((snap) => {
+                const time = new Date(snap.createdAt).toLocaleTimeString(
+                  'pt-BR',
+                  { hour: '2-digit', minute: '2-digit' },
+                );
+                return (
+                  <div
+                    key={snap.id}
+                    className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--accent-border)] bg-[var(--canvas-bg)] px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[#1F2937]">
+                        {snap.label}
+                      </p>
+                      <p className="text-[10px] text-[#6B7280]">
+                        Salvo às {time}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onRestoreSnapshot?.(snap.id);
+                        setShowHistoryPanel(false);
+                      }}
+                      className="btn-soft !min-h-[34px] shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-bold"
+                    >
+                      Restaurar
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {showGoalEditor && (
           <div className="mt-3 space-y-2 border-t border-[var(--accent-border)] pt-3">
@@ -973,26 +1155,56 @@ export function WriteTab({
                 )}
 
                 <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor={`textarea-${section.id}`}
                       className="text-xs font-semibold text-[#6B7280]"
                     >
                       Texto da seção
                     </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenStartersId((curr) =>
-                          curr === section.id ? null : section.id,
-                        )
-                      }
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#FDF2F8] px-3 py-1 text-xs font-bold text-[#BE185D] transition hover:bg-[#FCE7F3]"
-                    >
-                      <Lightbulb className="h-3.5 w-3.5" />
-                      <span>Ideias para começar</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        id={`btn-dictate-${section.id}`}
+                        onClick={() => toggleVoiceDictation(section.id)}
+                        className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition ${
+                          listeningTarget === section.id
+                            ? 'animate-pulse bg-red-500 text-white shadow-sm'
+                            : 'bg-[#FDF2F8] text-[#BE185D] hover:bg-[#FCE7F3]'
+                        }`}
+                      >
+                        {listeningTarget === section.id ? (
+                          <>
+                            <Square className="h-3 w-3 fill-white" />
+                            <span>Ouvindo... Parar</span>
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="h-3.5 w-3.5" />
+                            <span>Ditar</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenStartersId((curr) =>
+                            curr === section.id ? null : section.id,
+                          )
+                        }
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#FDF2F8] px-3 py-1 text-xs font-bold text-[#BE185D] transition hover:bg-[#FCE7F3]"
+                      >
+                        <Lightbulb className="h-3.5 w-3.5" />
+                        <span>Ideias</span>
+                      </button>
+                    </div>
                   </div>
+
+                  {voiceNotice && (
+                    <p className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800">
+                      {voiceNotice}
+                    </p>
+                  )}
 
                   {openStartersId === section.id && (
                     <div className="mb-2.5 flex flex-wrap gap-1.5 rounded-2xl border border-[#FCE7F3] bg-[#FFF9FB] p-2.5">

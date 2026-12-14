@@ -111,3 +111,11 @@ export interface WorkspaceState {
   activeId: string;
   documents: AbntDocument[];
 }
+
+export interface DocVersionSnapshot {
+  id: string;
+  label: string;
+  createdAt: number;
+  sections: Section[];
+  abstract?: AbstractData;
+}

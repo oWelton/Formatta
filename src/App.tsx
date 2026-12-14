@@ -15,6 +15,7 @@ import type {
   AbstractData,
   AnnexItem,
   CoverData,
+  DocVersionSnapshot,
   FontChoice,
   ReferenceItem,
   Section,
@@ -23,6 +24,7 @@ import type {
   WorkspaceState,
   WritingGoal,
 } from './types/document';
+import { countWordsAndPages } from './utils/abntLinter';
 import type { ThemeChoice } from './utils/storage';
 import {
   buildBackupBlob,
@@ -64,7 +66,17 @@ export function App() {
   );
   const [theme, setTheme] = useState<ThemeChoice>(() => loadTheme());
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
+  const [versionHistory, setVersionHistory] = useState<
+    Record<string, DocVersionSnapshot[]>
+  >({});
+  const [celebrationEvent, setCelebrationEvent] = useState<{
+    id: number;
+    text: string;
+  } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const prevMilestoneDocIdRef = useRef<string | null>(null);
+  const prevAllFilledRef = useRef(false);
+  const prevGoalReachedRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -77,6 +89,86 @@ export function App() {
       workspace.documents[0],
     [workspace],
   );
+
+  function saveSnapshotForDoc(label: string) {
+    const snap: DocVersionSnapshot = {
+      id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      label,
+      createdAt: Date.now(),
+      sections: structuredClone(doc.sections),
+      abstract: doc.abstract ? { ...doc.abstract } : undefined,
+    };
+    setVersionHistory((prev) => ({
+      ...prev,
+      [doc.id]: [snap, ...(prev[doc.id] ?? [])].slice(0, 8),
+    }));
+  }
+
+  function restoreSnapshot(snapshotId: string) {
+    const list = versionHistory[doc.id] ?? [];
+    const target = list.find((s) => s.id === snapshotId);
+    if (!target) return;
+    setWorkspace((prev) => ({
+      ...prev,
+      documents: prev.documents.map((d) =>
+        d.id === doc.id
+          ? {
+              ...d,
+              sections: structuredClone(target.sections),
+              abstract: target.abstract ? { ...target.abstract } : d.abstract,
+              updatedAt: Date.now(),
+            }
+          : d,
+      ),
+    }));
+  }
+
+  // Detecta conquistas (todas as seções preenchidas ou meta batida) para a Lully comemorar
+  useEffect(() => {
+    if (!hydrated) return;
+    const allFilled =
+      doc.sections.length > 0 &&
+      doc.sections.every((s) => s.content.trim().length > 0);
+    const texts = [
+      doc.abstract?.enabled ? doc.abstract.text : '',
+      ...doc.sections.flatMap((s) => [
+        s.content,
+        ...s.subsections.map((sub) => sub.content),
+      ]),
+    ];
+    const stats = countWordsAndPages(texts);
+    const goal = doc.goal;
+    const goalReached = Boolean(
+      goal &&
+        goal.type !== 'none' &&
+        goal.value > 0 &&
+        (goal.type === 'pages'
+          ? stats.estimatedPages >= goal.value
+          : stats.words >= goal.value),
+    );
+
+    if (prevMilestoneDocIdRef.current !== doc.id) {
+      prevMilestoneDocIdRef.current = doc.id;
+      prevAllFilledRef.current = allFilled;
+      prevGoalReachedRef.current = goalReached;
+      return;
+    }
+
+    if (goalReached && !prevGoalReachedRef.current) {
+      setCelebrationEvent({
+        id: Date.now(),
+        text: 'Meta batida!! Você é incrível, parabéns! 🌟💖',
+      });
+    } else if (allFilled && !prevAllFilledRef.current) {
+      setCelebrationEvent({
+        id: Date.now(),
+        text: 'Trabalho pronto! Todas as seções preenchidas! Arrasou 💖🎉',
+      });
+    }
+
+    prevAllFilledRef.current = allFilled;
+    prevGoalReachedRef.current = goalReached;
+  }, [doc, hydrated]);
 
   // Carrega todos os trabalhos salvos (IndexedDB + localStorage) ao abrir o app
   useEffect(() => {
@@ -388,6 +480,9 @@ export function App() {
               onChangeGoal={(goal: WritingGoal) =>
                 updateActiveDoc((prev) => ({ ...prev, goal }))
               }
+              versionHistory={versionHistory[doc.id] ?? []}
+              onSaveSnapshot={saveSnapshotForDoc}
+              onRestoreSnapshot={restoreSnapshot}
             />
           )}
 
@@ -411,6 +506,7 @@ export function App() {
       <MascotWalker
         activeTab={activeTab}
         isGuideActive={showOnboarding}
+        celebrationEvent={celebrationEvent}
         onOpenLully={(initialPrompt) => {
           setLullyInitialPrompt(initialPrompt);
           setShowLully(true);
@@ -448,6 +544,9 @@ export function App() {
             setLullyInitialPrompt(undefined);
           }}
           onApplyToSection={(sectionId, newText) => {
+            const secTitle =
+              doc.sections.find((s) => s.id === sectionId)?.title ?? 'Seção';
+            saveSnapshotForDoc(`Antes da Lully alterar "${secTitle}"`);
             updateActiveDoc((prev) => ({
               ...prev,
               sections: prev.sections.map((s) =>
@@ -456,6 +555,7 @@ export function App() {
             }));
           }}
           onApplyToAbstract={(patch) => {
+            saveSnapshotForDoc('Antes da Lully alterar o Resumo');
             updateActiveDoc((prev) => ({
               ...prev,
               abstract: {
