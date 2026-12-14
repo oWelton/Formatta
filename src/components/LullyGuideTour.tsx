@@ -121,46 +121,62 @@ export function LullyGuideTour({
       return;
     }
     const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) {
+    if (
+      (r.width === 0 && r.height === 0) ||
+      r.bottom < 0 ||
+      r.top > window.innerHeight
+    ) {
       setRect(null);
       return;
     }
     const pad = 6;
+    const clampedTop = Math.max(6, r.top - pad);
+    const clampedLeft = Math.max(6, r.left - pad);
+    const maxW = Math.max(40, window.innerWidth - clampedLeft - 6);
     setRect({
-      top: Math.max(4, r.top - pad),
-      left: Math.max(4, r.left - pad),
-      width: r.width + pad * 2,
+      top: clampedTop,
+      left: clampedLeft,
+      width: Math.min(r.width + pad * 2, maxW),
       height: r.height + pad * 2,
     });
   }, [current.selector]);
+
+  // Trava o scroll manual do fundo no celular enquanto o tour com lanterna está aberto
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
 
   useEffect(() => {
     if (current.tab) {
       onNavigateTab(current.tab);
     }
 
-    const scrollTimer = window.setTimeout(() => {
+    const scrollAndMeasure = () => {
       if (current.selector) {
         const el = document.querySelector(current.selector);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = '';
+          el.scrollIntoView({ behavior: 'auto', block: 'center' });
+          document.body.style.overflow = prevOverflow;
         }
       }
-      measureTarget();
-    }, 160);
+      window.requestAnimationFrame(measureTarget);
+    };
 
-    const settleTimer = window.setTimeout(() => {
-      measureTarget();
-    }, 460);
+    const t1 = window.setTimeout(scrollAndMeasure, 120);
+    const t2 = window.setTimeout(scrollAndMeasure, 380);
 
     window.addEventListener('resize', measureTarget);
-    window.addEventListener('scroll', measureTarget, true);
 
     return () => {
-      window.clearTimeout(scrollTimer);
-      window.clearTimeout(settleTimer);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
       window.removeEventListener('resize', measureTarget);
-      window.removeEventListener('scroll', measureTarget, true);
     };
   }, [current.tab, current.selector, onNavigateTab, measureTarget]);
 
@@ -177,12 +193,15 @@ export function LullyGuideTour({
   const cardStyle: React.CSSProperties = rect
     ? isTargetInTopHalf
       ? {
-          top: `${Math.min(rect.top + rect.height + 16, Math.max(16, viewport.h - 245))}px`,
+          top: `${Math.min(
+            Math.max(82, rect.top + rect.height + 14),
+            Math.max(82, viewport.h - 255),
+          )}px`,
         }
       : {
           bottom: `${Math.min(
-            viewport.h - rect.top + 16,
-            Math.max(16, viewport.h - 245),
+            Math.max(88, viewport.h - rect.top + 14),
+            Math.max(88, viewport.h - 255),
           )}px`,
         }
     : {
@@ -192,7 +211,7 @@ export function LullyGuideTour({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 overflow-hidden"
+      className="fixed inset-0 z-50 touch-none overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Tour guiado com lanterna da Lully"

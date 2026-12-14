@@ -47,7 +47,7 @@ export function Header({
             onClick={onOpenHelp}
             aria-label="Como usar o Formatta"
             title="Como usar o Formatta"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--accent-border)] bg-white text-[var(--accent-mid)] transition hover:bg-[var(--accent-soft)] active:scale-95"
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--accent-border)] bg-white text-[var(--accent-mid)] transition hover:bg-[var(--accent-soft)] active:scale-95 sm:h-11 sm:w-11"
           >
             <HelpCircle className="h-4 w-4" />
           </button>
@@ -56,7 +56,7 @@ export function Header({
             type="button"
             id="btn-open-documents"
             onClick={onOpenDocuments}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[var(--accent-border)] bg-white px-3 text-sm font-bold text-[var(--accent-mid)] transition hover:bg-[var(--accent-soft)] active:scale-95"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-[var(--accent-border)] bg-white px-2.5 text-xs font-bold text-[var(--accent-mid)] transition hover:bg-[var(--accent-soft)] active:scale-95 sm:min-h-[44px] sm:px-3 sm:text-sm"
             title="Gerenciar trabalhos salvos no aparelho"
           >
             <FolderKanban className="h-4 w-4" />
