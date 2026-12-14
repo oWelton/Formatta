@@ -1,13 +1,51 @@
-import { Heart, Send, Sparkles, X } from 'lucide-react';
+import { Compass, Heart, HelpCircle, Send, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import type { TabId } from '../types/document';
 
-const CALLOUT_MESSAGES = [
-  'Oi! Precisa de ajuda? Toque aqui 💬',
-  'Quer ajuda pra escrever? ✨',
-  'Posso revisar seu texto! 💖',
-  'Dúvida na ABNT? Me chama! 📚',
-  'Tô aqui se precisar de ajuda 💕',
-];
+const TAB_CALLOUT_MESSAGES: Record<TabId, string[]> = {
+  capa: [
+    '1️⃣ Comece preenchendo a Capa aqui! 💖',
+    'Eu salvo seus dados pros próximos trabalhos ✨',
+    'Dúvida de como usar? Toque em mim! 🎀',
+  ],
+  escrever: [
+    '2️⃣ Toque numa seção pra escrever! 💕',
+    'Cole fotos ou tabelas do Excel direto aqui ✨',
+    'Eu ajusto espaços e medidas (mL, °C) na ABNT! 📚',
+  ],
+  pdf: [
+    '3️⃣ Confira a prévia do PDF ou gere Slides! 🎀',
+    'Dica: teste o modo Ensaiar Apresentação ⏱️',
+    'Precisa de ajuda? Toque aqui! 💖',
+  ],
+};
+
+const TAB_GUIDE_TIPS: Record<TabId, { title: string; items: string[] }> = {
+  capa: {
+    title: 'Como usar a aba Capa:',
+    items: [
+      'Escolha lá em cima: Relatório, Trabalho ou Resenha.',
+      'Instituição, Curso, Autora e Cidade ficam salvos automaticamente.',
+      'Você pode escolher a fonte ABNT (Arial ou Times New Roman).',
+    ],
+  },
+  escrever: {
+    title: 'Como usar a aba Escrever:',
+    items: [
+      'Toque em uma seção para abrir e digitar ou colar seu texto.',
+      'Use + Foto, + Tabela (cole do Excel!), + Citação Longa e + Referência.',
+      'Pontuação, espaços extras e medidas (10 mL, 25 °C) são ajustados sozinhos.',
+    ],
+  },
+  pdf: {
+    title: 'Como usar a aba Exportar:',
+    items: [
+      'Confira a Prévia Real do PDF (Capa, Sumário e numeração ABNT).',
+      'Baixe o PDF ou envie direto pelo WhatsApp com Compartilhar.',
+      'Gere Slides (.pptx) com suas falas nas anotações e ensaie com cronômetro!',
+    ],
+  },
+};
 
 const QUICK_CHIPS = [
   {
@@ -25,14 +63,21 @@ const QUICK_CHIPS = [
 ];
 
 interface MascotWalkerProps {
+  activeTab: TabId;
   onOpenLully: (initialPrompt?: string) => void;
+  onStartGuide: () => void;
 }
 
-export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
+export function MascotWalker({
+  activeTab,
+  onOpenLully,
+  onStartGuide,
+}: MascotWalkerProps) {
   const [jumpKey, setJumpKey] = useState(0);
   const [isJumping, setIsJumping] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [showQuickBox, setShowQuickBox] = useState(false);
+  const [showTabTips, setShowTabTips] = useState(false);
   const [quickText, setQuickText] = useState('');
   const msgTimerRef = useRef<number | null>(null);
   const jumpTimerRef = useRef<number | null>(null);
@@ -42,22 +87,27 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
     quickBoxOpenRef.current = showQuickBox;
   }, [showQuickBox]);
 
-  // Chamado inicial e lembretes periódicos gentis no cantinho direito
+  // Dica contextual sempre que mudar de aba e lembretes periódicos gentis
   useEffect(() => {
+    const tabMessages = TAB_CALLOUT_MESSAGES[activeTab];
+
     const initialTimer = window.setTimeout(() => {
       if (!quickBoxOpenRef.current) {
-        setMessage(CALLOUT_MESSAGES[0]);
+        setMessage(tabMessages[0]);
+        if (msgTimerRef.current !== null) {
+          window.clearTimeout(msgTimerRef.current);
+        }
         msgTimerRef.current = window.setTimeout(() => {
           setMessage(null);
-        }, 5000);
+        }, 4800);
       }
-    }, 1800);
+    }, 900);
 
     const intervalId = window.setInterval(() => {
       if (quickBoxOpenRef.current) return;
-      if (Math.random() < 0.7) {
+      if (Math.random() < 0.68) {
         const pick =
-          CALLOUT_MESSAGES[Math.floor(Math.random() * CALLOUT_MESSAGES.length)];
+          tabMessages[Math.floor(Math.random() * tabMessages.length)];
         setMessage(pick);
         if (msgTimerRef.current !== null) {
           window.clearTimeout(msgTimerRef.current);
@@ -66,7 +116,7 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
           setMessage(null);
         }, 4800);
       }
-    }, 11000);
+    }, 11500);
 
     return () => {
       window.clearTimeout(initialTimer);
@@ -78,7 +128,7 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
         window.clearTimeout(jumpTimerRef.current);
       }
     };
-  }, []);
+  }, [activeTab]);
 
   function triggerHappyJump() {
     setJumpKey((k) => k + 1);
@@ -106,6 +156,8 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
     onOpenLully(trimmed);
   }
 
+  const currentTabGuide = TAB_GUIDE_TIPS[activeTab];
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[84px] z-30 mx-auto flex max-w-2xl flex-col items-end px-3">
       {/* Caixinha de texto rápida ao clicar no balão ou na Lully */}
@@ -120,10 +172,10 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
               />
               <div>
                 <p className="text-xs font-extrabold text-[var(--accent-deep)]">
-                  Oi! Como posso te ajudar? 💖
+                  Oi! Eu sou a Lully, sua guia 💖
                 </p>
                 <p className="text-[10px] text-[#6B7280]">
-                  Digite abaixo ou escolha uma opção rápida
+                  Aprenda a usar o app ou tire dúvidas comigo
                 </p>
               </div>
             </div>
@@ -149,6 +201,52 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
             </div>
           </div>
 
+          {/* Botões de Guia do App (100% offline) */}
+          <div className="mb-2.5 grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              id="btn-lully-start-tour"
+              onClick={() => {
+                setShowQuickBox(false);
+                onStartGuide();
+              }}
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span>Tour guiado (4 passos)</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-lully-tab-tips"
+              onClick={() => setShowTabTips((prev) => !prev)}
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-2xl border px-3 py-1.5 text-[11px] font-bold transition active:scale-95 ${
+                showTabTips
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-deep)]'
+                  : 'border-[var(--accent-border-strong)] bg-white text-[var(--accent-mid)] hover:bg-[var(--accent-soft)]'
+              }`}
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span>Dicas desta aba</span>
+            </button>
+          </div>
+
+          {showTabTips && (
+            <div className="mb-3 animate-msg-in rounded-2xl border border-[var(--accent-border)] bg-[var(--canvas-bg)] p-3">
+              <p className="mb-1.5 text-[11px] font-extrabold text-[var(--accent-deep)]">
+                {currentTabGuide.title}
+              </p>
+              <ul className="space-y-1 text-[11px] leading-snug text-[#4B5563]">
+                {currentTabGuide.items.map((item) => (
+                  <li key={item} className="flex items-start gap-1.5">
+                    <span className="text-[var(--accent)]">•</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="mb-2.5 flex flex-wrap gap-1.5">
             {QUICK_CHIPS.map((chip) => (
               <button
@@ -170,7 +268,7 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
               id="input-lully-quick-ask"
               rows={2}
               autoFocus
-              className="input-abnt !min-h-[68px] resize-none !rounded-2xl !bg-[var(--canvas-bg)] !py-2.5 text-sm"
+              className="input-abnt !min-h-[64px] resize-none !rounded-2xl !bg-[var(--canvas-bg)] !py-2 text-sm"
               placeholder="Pergunte algo ou peça ajuda com seu trabalho..."
               value={quickText}
               onChange={(e) => setQuickText(e.target.value)}

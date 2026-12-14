@@ -4,9 +4,9 @@ import { CoverTab } from './components/CoverTab';
 import { CuteBackground } from './components/CuteBackground';
 import { DocumentsDrawer } from './components/DocumentsDrawer';
 import { Header } from './components/Header';
+import { LullyGuideTour } from './components/LullyGuideTour';
 import { LullyModal } from './components/LullyModal';
 import { MascotWalker } from './components/MascotWalker';
-import { OnboardingModal } from './components/OnboardingModal';
 import { PdfReadyTab } from './components/PdfReadyTab';
 import { WriteTab } from './components/WriteTab';
 import { triggerPdfDownload } from './pdf/pdfGenerator';
@@ -409,10 +409,12 @@ export function App() {
       </main>
 
       <MascotWalker
+        activeTab={activeTab}
         onOpenLully={(initialPrompt) => {
           setLullyInitialPrompt(initialPrompt);
           setShowLully(true);
         }}
+        onStartGuide={() => setShowOnboarding(true)}
       />
 
       <BottomNav
@@ -466,7 +468,12 @@ export function App() {
         />
       )}
 
-      {showOnboarding && <OnboardingModal onClose={handleCloseOnboarding} />}
+      {showOnboarding && (
+        <LullyGuideTour
+          onNavigateTab={handleSelectTab}
+          onClose={handleCloseOnboarding}
+        />
+      )}
     </div>
   );
 }
