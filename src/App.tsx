@@ -56,6 +56,9 @@ export function App() {
   );
   const [showDocsDrawer, setShowDocsDrawer] = useState(false);
   const [showLully, setShowLully] = useState(false);
+  const [lullyInitialPrompt, setLullyInitialPrompt] = useState<
+    string | undefined
+  >(undefined);
   const [showOnboarding, setShowOnboarding] = useState(
     () => !hasSeenOnboarding(),
   );
@@ -405,7 +408,12 @@ export function App() {
         </div>
       </main>
 
-      <MascotWalker onOpenLully={() => setShowLully(true)} />
+      <MascotWalker
+        onOpenLully={(initialPrompt) => {
+          setLullyInitialPrompt(initialPrompt);
+          setShowLully(true);
+        }}
+      />
 
       <BottomNav
         activeTab={activeTab}
@@ -431,7 +439,11 @@ export function App() {
       {showLully && (
         <LullyModal
           document={doc}
-          onClose={() => setShowLully(false)}
+          initialPrompt={lullyInitialPrompt}
+          onClose={() => {
+            setShowLully(false);
+            setLullyInitialPrompt(undefined);
+          }}
           onApplyToSection={(sectionId, newText) => {
             updateActiveDoc((prev) => ({
               ...prev,

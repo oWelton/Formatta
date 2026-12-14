@@ -10,7 +10,7 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { AbntDocument, AbstractData } from '../types/document';
 import type {
@@ -27,6 +27,7 @@ import {
 
 interface LullyModalProps {
   document: AbntDocument;
+  initialPrompt?: string;
   onClose: () => void;
   onApplyToSection: (sectionId: string, newText: string) => void;
   onApplyToAbstract: (patch: Partial<AbstractData>) => void;
@@ -40,6 +41,7 @@ interface ChatBubble extends LullyMessage {
 
 export function LullyModal({
   document: doc,
+  initialPrompt,
   onClose,
   onApplyToSection,
   onApplyToAbstract,
@@ -57,8 +59,68 @@ export function LullyModal({
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [appliedId, setAppliedId] = useState<string | null>(null);
+  const pendingPromptRef = useRef<string | null>(initialPrompt?.trim() || null);
 
   const hasKey = Boolean(config.apiKey.trim());
+
+  const sendPrompt = useCallback(
+    async (
+      promptText: string,
+      displayLabel: string,
+      applyMode?: 'section' | 'abstract',
+      targetSectionId?: string,
+      overrideConfig?: LullyConfig,
+    ) => {
+      const activeConfig = overrideConfig ?? config;
+      if (!activeConfig.apiKey.trim()) {
+        pendingPromptRef.current = promptText;
+        setShowSettings(true);
+        return;
+      }
+      setError('');
+      setLoading(true);
+
+      const userMsg: ChatBubble = {
+        id: `u_${Date.now()}`,
+        role: 'user',
+        text: displayLabel,
+      };
+      setMessages((prev) => {
+        const nextHistory = [...prev, userMsg];
+        askLully(activeConfig, doc, promptText, nextHistory)
+          .then((reply) => {
+            const botMsg: ChatBubble = {
+              id: `a_${Date.now()}`,
+              role: 'assistant',
+              text: reply,
+              applyMode,
+              targetSectionId,
+            };
+            setMessages((curr) => [...curr, botMsg]);
+          })
+          .catch((err) => {
+            setError(
+              err instanceof Error
+                ? err.message
+                : 'Erro ao conversar com a Lully.',
+            );
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+        return nextHistory;
+      });
+    },
+    [config, doc],
+  );
+
+  useEffect(() => {
+    if (pendingPromptRef.current && config.apiKey.trim()) {
+      const p = pendingPromptRef.current;
+      pendingPromptRef.current = null;
+      void sendPrompt(p, p);
+    }
+  }, [config.apiKey, sendPrompt]);
 
   function handleSaveConfig(e: React.FormEvent) {
     e.preventDefault();
@@ -66,6 +128,11 @@ export function LullyModal({
     setError('');
     if (config.apiKey.trim()) {
       setShowSettings(false);
+      if (pendingPromptRef.current) {
+        const p = pendingPromptRef.current;
+        pendingPromptRef.current = null;
+        void sendPrompt(p, p, undefined, undefined, config);
+      }
     }
   }
 
@@ -77,46 +144,6 @@ export function LullyModal({
     };
     setConfig(next);
     saveLullyConfig(next);
-  }
-
-  async function sendPrompt(
-    promptText: string,
-    displayLabel: string,
-    applyMode?: 'section' | 'abstract',
-    targetSectionId?: string,
-  ) {
-    if (!config.apiKey.trim()) {
-      setShowSettings(true);
-      return;
-    }
-    setError('');
-    setLoading(true);
-
-    const userMsg: ChatBubble = {
-      id: `u_${Date.now()}`,
-      role: 'user',
-      text: displayLabel,
-    };
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
-
-    try {
-      const reply = await askLully(config, doc, promptText, nextHistory);
-      const botMsg: ChatBubble = {
-        id: `a_${Date.now()}`,
-        role: 'assistant',
-        text: reply,
-        applyMode,
-        targetSectionId,
-      };
-      setMessages((prev) => [...prev, botMsg]);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Erro ao conversar com a Lully.',
-      );
-    } finally {
-      setLoading(false);
-    }
   }
 
   function handleQuickImprove() {
