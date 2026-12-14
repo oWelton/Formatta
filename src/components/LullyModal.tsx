@@ -3,6 +3,7 @@ import {
   Copy,
   KeyRound,
   Lightbulb,
+  RotateCcw,
   Send,
   Settings,
   Sparkles,
@@ -19,6 +20,8 @@ import type {
 } from '../utils/lullyAi';
 import {
   DEFAULT_LULLY_MODELS,
+  LULLY_COOLDOWN_MS,
+  MAX_LULLY_INPUT_CHARS,
   askLully,
   loadLullyConfig,
   saveLullyConfig,
@@ -55,10 +58,12 @@ export function LullyModal({
   const [messages, setMessages] = useState<ChatBubble[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [inCooldown, setInCooldown] = useState(false);
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [appliedId, setAppliedId] = useState<string | null>(null);
   const pendingPromptRef = useRef<string | null>(initialPrompt?.trim() || null);
+  const cooldownTimerRef = useRef<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const hasKey = Boolean(config.apiKey.trim());
@@ -66,6 +71,14 @@ export function LullyModal({
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
+
+  useEffect(() => {
+    return () => {
+      if (cooldownTimerRef.current !== null) {
+        window.clearTimeout(cooldownTimerRef.current);
+      }
+    };
+  }, []);
 
   const sendPrompt = useCallback(
     async (
@@ -111,6 +124,13 @@ export function LullyModal({
           })
           .finally(() => {
             setLoading(false);
+            setInCooldown(true);
+            if (cooldownTimerRef.current !== null) {
+              window.clearTimeout(cooldownTimerRef.current);
+            }
+            cooldownTimerRef.current = window.setTimeout(() => {
+              setInCooldown(false);
+            }, LULLY_COOLDOWN_MS);
           });
         return nextHistory;
       });
@@ -254,6 +274,21 @@ export function LullyModal({
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            {messages.length > 0 && !showSettings && (
+              <button
+                type="button"
+                id="btn-lully-clear"
+                onClick={() => {
+                  setMessages([]);
+                  setError('');
+                }}
+                title="Nova conversa (economiza tokens)"
+                aria-label="Limpar conversa"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#6B7280] shadow-sm transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent-mid)] active:scale-95"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+            )}
             <button
               type="button"
               id="btn-lully-settings"
@@ -289,6 +324,10 @@ export function LullyModal({
                 A Lully usa a <strong>sua própria chave de API</strong> (salva
                 apenas no seu celular) e consome somente os seus próprios tokens
                 ou cota gratuita.
+              </p>
+              <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                Dica: no Google AI Studio a chave gratuita já tem limite diário
+                automático, sem risco de cobrança surpresa.
               </p>
             </div>
 
@@ -534,26 +573,40 @@ export function LullyModal({
 
             {/* Caixa de texto caprichada */}
             <form
-              onSubmit={handleFormSubmit}
-              className="flex items-center gap-2 border-t border-[var(--accent-border)] bg-white p-3"
+              onSubmit={(e) => {
+                if (inCooldown) {
+                  e.preventDefault();
+                  return;
+                }
+                handleFormSubmit(e);
+              }}
+              className="border-t border-[var(--accent-border)] bg-white p-3"
             >
-              <input
-                id="input-lully-chat"
-                type="text"
-                className="input-abnt !min-h-[46px] !rounded-full !bg-[var(--canvas-bg)] !px-4"
-                placeholder="Converse ou peça ajuda pra Lully..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-              />
-              <button
-                type="submit"
-                id="btn-send-lully"
-                disabled={!input.trim() || loading}
-                aria-label="Enviar mensagem para a Lully"
-                className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-              >
-                <Send className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <input
+                  id="input-lully-chat"
+                  type="text"
+                  maxLength={MAX_LULLY_INPUT_CHARS}
+                  className="input-abnt !min-h-[46px] !rounded-full !bg-[var(--canvas-bg)] !px-4"
+                  placeholder="Converse ou peça ajuda pra Lully..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  id="btn-send-lully"
+                  disabled={!input.trim() || loading || inCooldown}
+                  aria-label="Enviar mensagem para a Lully"
+                  className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+              </div>
+              {input.length > 900 && (
+                <p className="mt-1 text-right text-[10px] font-medium text-[#6B7280]">
+                  {input.length}/{MAX_LULLY_INPUT_CHARS} caracteres
+                </p>
+              )}
             </form>
           </>
         )}
