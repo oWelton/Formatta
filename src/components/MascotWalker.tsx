@@ -215,7 +215,7 @@ export function MascotWalker({
               className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95"
             >
               <Compass className="h-3.5 w-3.5" />
-              <span>Tour guiado (4 passos)</span>
+              <span>Tour com lanterna</span>
             </button>
 
             <button
