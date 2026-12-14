@@ -1,3 +1,4 @@
+import PptxGenJS from 'pptxgenjs';
 import type {
   AbntDocument,
   FigureBlock,
@@ -230,7 +231,6 @@ export async function generatePptxBlob(
   doc: AbntDocument,
   paletteId: SlidePaletteId = 'soft-pink',
 ): Promise<{ blob: Blob; filename: string }> {
-  const PptxGenJS = (await import('pptxgenjs')).default;
   const pres = new PptxGenJS();
   pres.layout = 'LAYOUT_16x9';
 

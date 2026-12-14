@@ -47,7 +47,7 @@ export function BottomNav({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-bold transition-all duration-200 active:scale-95 ${
+              className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 ${
                 isActive
                   ? 'scale-[1.03] bg-[var(--accent-soft)] text-[var(--accent)] shadow-xs'
                   : 'text-[#6B7280] hover:bg-[#FFF9FB] hover:text-[#1F2937]'

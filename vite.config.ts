@@ -52,20 +52,6 @@ export default defineConfig({
     }),
   ],
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/pdfmake')) {
-            return 'pdfmake';
-          }
-          if (id.includes('node_modules/pptxgenjs')) {
-            return 'pptxgenjs';
-          }
-          if (id.includes('node_modules/docx')) {
-            return 'docx';
-          }
-        },
-      },
-    },
+    chunkSizeWarningLimit: 2500,
   },
 });

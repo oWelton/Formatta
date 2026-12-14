@@ -1,3 +1,4 @@
+import * as pdfMakeImported from 'pdfmake/build/pdfmake';
 import type {
   Content,
   TableCell,
@@ -54,9 +55,10 @@ interface PdfMakeModule {
 }
 
 async function getPdfMakeInstance(fontChoice: FontChoice): Promise<PdfMakeModule> {
-  const imported = await import('pdfmake/build/pdfmake');
   const pdfMake = (
-    'default' in imported && imported.default ? imported.default : imported
+    'default' in pdfMakeImported && pdfMakeImported.default
+      ? pdfMakeImported.default
+      : pdfMakeImported
   ) as unknown as PdfMakeModule;
 
   if (!loadedFontsCache.has(fontChoice)) {
