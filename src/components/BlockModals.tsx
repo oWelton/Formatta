@@ -1,9 +1,13 @@
 import {
   AtSign,
+  BarChart3,
   BookMarked,
   Camera,
   Check,
+  LineChart,
   Paperclip,
+  PieChart,
+  Plus,
   Quote,
   Search,
   Star,
@@ -25,6 +29,13 @@ import {
   parseTableText,
   suggestAuthorFromUrl,
 } from '../utils/abntLinter';
+import type { ChartPaletteId, ChartType } from '../utils/chartRenderer';
+import {
+  CHART_PALETTES,
+  parseChartNumber,
+  parsePastedChartData,
+  renderChartToDataUrl,
+} from '../utils/chartRenderer';
 import { compressImageFile } from '../utils/imageCompressor';
 import {
   createId,
@@ -1072,4 +1083,340 @@ export function AnnexModal({ letter, onClose, onSave }: AnnexModalProps) {
     </ModalShell>
   );
 }
+
+interface ChartModalProps {
+  nextNumber: number;
+  onClose: () => void;
+  onSave: (block: FigureBlock) => void;
+}
+
+interface ChartRowInput {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export function ChartModal({ nextNumber, onClose, onSave }: ChartModalProps) {
+  const [chartType, setChartType] = useState<ChartType>('bar');
+  const [paletteId, setPaletteId] = useState<ChartPaletteId>('pink');
+  const [rows, setRows] = useState<ChartRowInput[]>([
+    { id: 'r1', label: 'Amostra 1', value: '12' },
+    { id: 'r2', label: 'Amostra 2', value: '18' },
+    { id: 'r3', label: 'Amostra 3', value: '15' },
+  ]);
+  const [yLabel, setYLabel] = useState('');
+  const [caption, setCaption] = useState('');
+  const [source, setSource] = useState('Autoria própria');
+  const [pasteBox, setPasteBox] = useState('');
+  const [error, setError] = useState('');
+
+  const parsedData = useMemo(
+    () =>
+      rows
+        .filter((r) => r.label.trim().length > 0)
+        .map((r) => ({
+          label: r.label.trim(),
+          value: parseChartNumber(r.value),
+        })),
+    [rows],
+  );
+
+  const previewDataUrl = useMemo(() => {
+    if (parsedData.length === 0) return '';
+    try {
+      return renderChartToDataUrl({
+        type: chartType,
+        paletteId,
+        data: parsedData,
+        yLabel,
+      });
+    } catch {
+      return '';
+    }
+  }, [chartType, paletteId, parsedData, yLabel]);
+
+  function handleApplyPaste(raw: string) {
+    setPasteBox(raw);
+    const items = parsePastedChartData(raw);
+    if (items.length > 0) {
+      setRows(
+        items.map((item, idx) => ({
+          id: `p_${idx}_${Date.now()}`,
+          label: item.label,
+          value: String(item.value).replace('.', ','),
+        })),
+      );
+      setError('');
+    }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (parsedData.length < 2) {
+      setError('Adicione pelo menos 2 itens com nome e valor para gerar o gráfico.');
+      return;
+    }
+    if (!caption.trim()) {
+      setError('Digite uma legenda curta para o gráfico.');
+      return;
+    }
+    const finalUrl = renderChartToDataUrl({
+      type: chartType,
+      paletteId,
+      data: parsedData,
+      yLabel,
+    });
+
+    onSave({
+      id: createId('fig'),
+      type: 'figure',
+      dataUrl: finalUrl,
+      caption: caption.trim(),
+      source: source.trim() || 'Autoria própria',
+    });
+    onClose();
+  }
+
+  return (
+    <ModalShell
+      title={`Gerar Gráfico (Figura ${nextNumber})`}
+      subtitle="100% offline • já entra formatado na ABNT e nos Slides"
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Tipo do gráfico */}
+        <div>
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#6B7280]">
+            Tipo de Gráfico
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { id: 'bar' as const, label: 'Barras', icon: BarChart3 },
+              { id: 'line' as const, label: 'Linhas', icon: LineChart },
+              { id: 'pie' as const, label: 'Pizza', icon: PieChart },
+            ].map((opt) => {
+              const Icon = opt.icon;
+              const active = chartType === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  id={`chart-type-${opt.id}`}
+                  onClick={() => setChartType(opt.id)}
+                  className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-bold transition ${
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-deep)] shadow-xs'
+                      : 'border-[var(--accent-border)] bg-white text-[#4B5563]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Paleta de cores */}
+        <div className="grid grid-cols-3 gap-2">
+          {(Object.keys(CHART_PALETTES) as ChartPaletteId[]).map((pid) => {
+            const pal = CHART_PALETTES[pid];
+            const active = paletteId === pid;
+            return (
+              <button
+                key={pid}
+                type="button"
+                onClick={() => setPaletteId(pid)}
+                className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
+                  active
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-deep)]'
+                    : 'border-[var(--accent-border)] bg-white text-[#4B5563]'
+                }`}
+              >
+                <span
+                  className="h-3 w-3 rounded-full"
+                  style={{ backgroundColor: pal.colors[0] }}
+                />
+                <span>{pal.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Prévia ao vivo */}
+        {previewDataUrl && (
+          <div className="overflow-hidden rounded-2xl border border-[var(--accent-border)] bg-white p-2 shadow-xs">
+            <img
+              src={previewDataUrl}
+              alt="Prévia do gráfico"
+              className="mx-auto max-h-48 w-full object-contain"
+            />
+          </div>
+        )}
+
+        {/* Colar direto do Excel / CSV */}
+        <div>
+          <label
+            htmlFor="input-chart-paste"
+            className="mb-1 block text-xs font-semibold text-[#6B7280]"
+          >
+            Colar do Excel/CSV (opcional — 2 colunas: Nome e Valor)
+          </label>
+          <textarea
+            id="input-chart-paste"
+            rows={2}
+            className="input-abnt !min-h-[58px] text-xs"
+            placeholder={'Ex:\nAmostra A\t14,5\nAmostra B\t22,0'}
+            value={pasteBox}
+            onChange={(e) => handleApplyPaste(e.target.value)}
+          />
+        </div>
+
+        {/* Linhas manuais */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#1F2937]">
+              Dados do Gráfico
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setRows((prev) => [
+                  ...prev,
+                  {
+                    id: createId('row'),
+                    label: `Item ${prev.length + 1}`,
+                    value: '10',
+                  },
+                ])
+              }
+              className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent-mid)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Adicionar linha</span>
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
+            {rows.map((row, idx) => (
+              <div key={row.id} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  className="input-abnt !min-h-[42px] flex-1 !py-1.5 text-sm"
+                  placeholder={`Nome ${idx + 1}`}
+                  value={row.label}
+                  onChange={(e) =>
+                    setRows((prev) =>
+                      prev.map((r) =>
+                        r.id === row.id ? { ...r, label: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="input-abnt !min-h-[42px] w-24 !py-1.5 text-sm"
+                  placeholder="Valor"
+                  value={row.value}
+                  onChange={(e) =>
+                    setRows((prev) =>
+                      prev.map((r) =>
+                        r.id === row.id ? { ...r, value: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+                {rows.length > 2 && (
+                  <button
+                    type="button"
+                    aria-label="Remover linha"
+                    onClick={() =>
+                      setRows((prev) => prev.filter((r) => r.id !== row.id))
+                    }
+                    className="flex h-10 w-9 shrink-0 items-center justify-center rounded-xl text-[#9CA3AF] hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {chartType !== 'pie' && (
+          <div>
+            <label
+              htmlFor="input-chart-ylabel"
+              className="mb-1 block text-xs font-semibold text-[#6B7280]"
+            >
+              Unidade / Eixo vertical (opcional)
+            </label>
+            <input
+              id="input-chart-ylabel"
+              type="text"
+              className="input-abnt !min-h-[42px] text-sm"
+              placeholder="Ex: Concentração (mg/L) ou pH"
+              value={yLabel}
+              onChange={(e) => setYLabel(e.target.value)}
+            />
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="input-chart-caption"
+            className="mb-1.5 block text-sm font-semibold text-[#1F2937]"
+          >
+            Legenda (aparece acima do gráfico) *
+          </label>
+          <input
+            id="input-chart-caption"
+            type="text"
+            className="input-abnt"
+            placeholder="Ex: Variação do pH nas amostras analisadas"
+            value={caption}
+            onChange={(e) => {
+              setCaption(e.target.value);
+              setError('');
+            }}
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="input-chart-source"
+            className="mb-1.5 block text-sm font-semibold text-[#1F2937]"
+          >
+            Fonte (aparece abaixo)
+          </label>
+          <input
+            id="input-chart-source"
+            type="text"
+            className="input-abnt"
+            placeholder="Ex: Autoria própria"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          />
+        </div>
+
+        {error && (
+          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          id="btn-save-chart"
+          className="btn-primary flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base font-bold"
+        >
+          <BarChart3 className="h-5 w-5" />
+          <span>Inserir Gráfico (Figura {nextNumber})</span>
+        </button>
+      </form>
+    </ModalShell>
+  );
+}
+
 

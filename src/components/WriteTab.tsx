@@ -49,6 +49,7 @@ import {
 } from '../utils/storage';
 import {
   AnnexModal,
+  ChartModal,
   CiteAuthorModal,
   FigureModal,
   FindReplaceModal,
@@ -83,6 +84,7 @@ type ModalTarget =
       initialSizeKb?: number;
     }
   | { kind: 'table'; sectionId: string; subsectionId?: string }
+  | { kind: 'chart'; sectionId: string; subsectionId?: string }
   | { kind: 'quote'; sectionId: string; subsectionId?: string }
   | { kind: 'cite'; sectionId: string; subsectionId?: string }
   | { kind: 'reference' }
@@ -597,11 +599,22 @@ export function WriteTab({
 
         <button
           type="button"
+          onClick={() =>
+            setModalTarget({ kind: 'chart', sectionId, subsectionId })
+          }
+          className="btn-soft flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold sm:text-sm"
+        >
+          <BarChart3 className="h-4 w-4 shrink-0" />
+          <span>+ Gráfico</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setModalTarget({ kind: 'reference' })}
-          className="btn-soft col-span-2 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold sm:text-sm"
+          className="btn-soft flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold sm:text-sm"
         >
           <BookMarked className="h-4 w-4 shrink-0" />
-          <span>+ Referência Bibliográfica</span>
+          <span>+ Referência</span>
         </button>
       </div>
     );
@@ -1387,6 +1400,20 @@ export function WriteTab({
       {modalTarget?.kind === 'table' && (
         <TableModal
           nextNumber={blockNumbers.nextTable}
+          onClose={() => setModalTarget(null)}
+          onSave={(block) =>
+            handleAddBlock(
+              modalTarget.sectionId,
+              block,
+              modalTarget.subsectionId,
+            )
+          }
+        />
+      )}
+
+      {modalTarget?.kind === 'chart' && (
+        <ChartModal
+          nextNumber={blockNumbers.nextFigure}
           onClose={() => setModalTarget(null)}
           onSave={(block) =>
             handleAddBlock(
