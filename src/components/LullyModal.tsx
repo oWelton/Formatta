@@ -3,7 +3,6 @@ import {
   Copy,
   KeyRound,
   Lightbulb,
-  Loader2,
   Send,
   Settings,
   Sparkles,
@@ -60,8 +59,13 @@ export function LullyModal({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [appliedId, setAppliedId] = useState<string | null>(null);
   const pendingPromptRef = useRef<string | null>(initialPrompt?.trim() || null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const hasKey = Boolean(config.apiKey.trim());
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading]);
 
   const sendPrompt = useCallback(
     async (
@@ -211,7 +215,7 @@ export function LullyModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F2937]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F2937]/45 p-0 backdrop-blur-[3px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Lully — Assistente Acadêmica"
@@ -219,25 +223,31 @@ export function LullyModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--accent-border)] bg-white shadow-2xl sm:rounded-3xl safe-bottom">
+      <div className="animate-msg-in flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--accent-border)] bg-white shadow-2xl sm:rounded-3xl safe-bottom">
         {/* Cabeçalho da Lully */}
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--accent-border)] bg-gradient-to-r from-[var(--accent-soft)] via-white to-[var(--accent-soft)] px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <img
-              src="/mascot.png"
-              alt="Lully"
-              className="h-11 w-11 shrink-0 rounded-2xl bg-white p-0.5 object-contain shadow-sm"
-            />
+            <div className="relative shrink-0">
+              <img
+                src="/mascot.png"
+                alt="Lully"
+                className="h-11 w-11 animate-bunny-idle rounded-2xl bg-white p-0.5 object-contain shadow-sm ring-1 ring-[var(--accent-border-strong)]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400"
+              />
+            </div>
             <div className="min-w-0">
               <h2 className="flex items-center gap-1.5 text-base font-extrabold text-[#1F2937]">
                 <span>Lully</span>
-                <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
-                  Sua IA
+                <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                  Sua IA 💖
                 </span>
               </h2>
               <p className="truncate text-[11px] text-[#6B7280]">
                 {hasKey
-                  ? `Conectada (${config.provider === 'gemini' ? 'Gemini' : 'OpenAI'}) • usa seus tokens`
+                  ? `Online (${config.provider === 'gemini' ? 'Gemini' : 'OpenAI'}) • usa seus tokens`
                   : 'Configure sua chave gratuita para conversar'}
               </p>
             </div>
@@ -249,7 +259,7 @@ export function LullyModal({
               id="btn-lully-settings"
               onClick={() => setShowSettings((v) => !v)}
               aria-label="Configurar chave de API da Lully"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[var(--accent-mid)] shadow-sm transition hover:bg-[var(--accent-border)]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[var(--accent-mid)] shadow-sm transition hover:bg-[var(--accent-soft)] active:scale-95"
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -258,7 +268,7 @@ export function LullyModal({
               id="btn-close-lully"
               onClick={onClose}
               aria-label="Fechar Lully"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#6B7280] shadow-sm transition hover:text-[#1F2937]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#6B7280] shadow-sm transition hover:text-[#1F2937] active:scale-95"
             >
               <X className="h-5 w-5" />
             </button>
@@ -323,7 +333,8 @@ export function LullyModal({
                 htmlFor="input-lully-key"
                 className="mb-1.5 block text-xs font-bold text-[#1F2937]"
               >
-                Sua Chave de API ({config.provider === 'gemini' ? 'Gemini' : 'OpenAI'})
+                Sua Chave de API (
+                {config.provider === 'gemini' ? 'Gemini' : 'OpenAI'})
               </label>
               <input
                 id="input-lully-key"
@@ -375,7 +386,7 @@ export function LullyModal({
                   type="button"
                   disabled={loading}
                   onClick={handleQuickImprove}
-                  className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold"
+                  className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
                 >
                   <Wand2 className="h-3.5 w-3.5" />
                   <span>Melhorar seção</span>
@@ -384,7 +395,7 @@ export function LullyModal({
                   type="button"
                   disabled={loading}
                   onClick={handleQuickAbstract}
-                  className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold"
+                  className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Gerar Resumo</span>
@@ -393,7 +404,7 @@ export function LullyModal({
                   type="button"
                   disabled={loading}
                   onClick={handleQuickIdeas}
-                  className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold"
+                  className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
                 >
                   <Lightbulb className="h-3.5 w-3.5" />
                   <span>Dar ideias</span>
@@ -402,82 +413,126 @@ export function LullyModal({
             </div>
 
             {/* Mensagens */}
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div className="flex-1 space-y-3.5 overflow-y-auto bg-gradient-to-b from-white to-[var(--canvas-bg)] p-4">
               {messages.length === 0 && (
-                <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--canvas-bg)] p-4 text-center text-xs leading-relaxed text-[#6B7280]">
-                  Oi! Eu sou a <strong className="text-[#1F2937]">Lully</strong>{' '}
-                  🐰💖. Escolha uma ação rápida acima ou me pergunte qualquer
-                  coisa sobre o seu trabalho!
+                <div className="animate-celebrate flex flex-col items-center rounded-3xl border border-[var(--accent-border)] bg-white p-5 text-center shadow-xs">
+                  <img
+                    src="/mascot.png"
+                    alt="Lully"
+                    className="mb-2 h-16 w-16 animate-bunny-idle object-contain drop-shadow-sm"
+                  />
+                  <p className="text-sm font-extrabold text-[#1F2937]">
+                    Oi! Eu sou a Lully 💖
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">
+                    Posso revisar seus textos na ABNT, gerar o Resumo ou tirar
+                    qualquer dúvida sobre seu trabalho!
+                  </p>
                 </div>
               )}
 
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${
-                    msg.role === 'user' ? 'items-end' : 'items-start'
-                  }`}
-                >
+              {messages.map((msg) =>
+                msg.role === 'user' ? (
                   <div
-                    className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-                      msg.role === 'user'
-                        ? 'bg-[var(--accent)] text-white'
-                        : 'border border-[var(--accent-border)] bg-[var(--canvas-bg)] text-[#1F2937]'
-                    }`}
+                    key={msg.id}
+                    className="animate-msg-in flex justify-end"
                   >
-                    {msg.text}
+                    <div
+                      style={{
+                        background:
+                          'linear-gradient(135deg, var(--accent), var(--accent-hover))',
+                      }}
+                      className="max-w-[84%] whitespace-pre-wrap rounded-3xl rounded-tr-md px-4 py-2.5 text-xs font-medium leading-relaxed text-white shadow-sm"
+                    >
+                      {msg.text}
+                    </div>
                   </div>
+                ) : (
+                  <div
+                    key={msg.id}
+                    className="animate-msg-in flex items-end gap-2"
+                  >
+                    <img
+                      src="/mascot.png"
+                      alt="Lully"
+                      className="mb-1 h-7 w-7 shrink-0 rounded-full border border-[var(--accent-border)] bg-white p-0.5 object-contain shadow-xs"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="max-w-[95%] whitespace-pre-wrap rounded-3xl rounded-bl-md border border-[var(--accent-border-strong)] bg-white px-4 py-3 text-xs leading-relaxed text-[#1F2937] shadow-sm">
+                        {msg.text}
+                      </div>
 
-                  {msg.role === 'assistant' && (
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      {msg.applyMode && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-1">
+                        {msg.applyMode && (
+                          <button
+                            type="button"
+                            onClick={() => handleApplyBubble(msg)}
+                            className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-bold text-[var(--accent-mid)] transition hover:scale-105 active:scale-95"
+                          >
+                            <Check className="h-3 w-3" />
+                            <span>
+                              {appliedId === msg.id
+                                ? 'Aplicado! 💖'
+                                : msg.applyMode === 'abstract'
+                                  ? 'Aplicar no Resumo'
+                                  : 'Aplicar na seção'}
+                            </span>
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => handleApplyBubble(msg)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-mid)] hover:bg-[var(--accent-border)]"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(msg.text);
+                            setCopiedId(msg.id);
+                            setTimeout(() => setCopiedId(null), 2000);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] px-3 py-1 text-[11px] font-semibold text-[#4B5563] transition hover:bg-[#E5E7EB] active:scale-95"
                         >
-                          <Check className="h-3 w-3" />
+                          <Copy className="h-3 w-3" />
                           <span>
-                            {appliedId === msg.id
-                              ? 'Aplicado!'
-                              : msg.applyMode === 'abstract'
-                                ? 'Aplicar no Resumo'
-                                : 'Aplicar na seção'}
+                            {copiedId === msg.id ? 'Copiado!' : 'Copiar'}
                           </span>
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(msg.text);
-                          setCopiedId(msg.id);
-                          setTimeout(() => setCopiedId(null), 2000);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#4B5563]"
-                      >
-                        <Copy className="h-3 w-3" />
-                        <span>{copiedId === msg.id ? 'Copiado' : 'Copiar'}</span>
-                      </button>
+                      </div>
                     </div>
-                  )}
-                </div>
-              ))}
+                  </div>
+                ),
+              )}
 
               {loading && (
-                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-mid)]">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Lully está pensando...</span>
+                <div className="animate-msg-in flex items-end gap-2">
+                  <img
+                    src="/mascot.png"
+                    alt="Lully"
+                    className="h-7 w-7 shrink-0 animate-bunny-wiggle rounded-full border border-[var(--accent-border)] bg-white p-0.5 object-contain"
+                  />
+                  <div className="flex items-center gap-1.5 rounded-3xl rounded-bl-md border border-[var(--accent-border-strong)] bg-white px-4 py-3 shadow-xs">
+                    <span
+                      className="animate-typing-dot h-2 w-2 rounded-full bg-[var(--accent)]"
+                      style={{ animationDelay: '0ms' }}
+                    />
+                    <span
+                      className="animate-typing-dot h-2 w-2 rounded-full bg-[var(--accent)]"
+                      style={{ animationDelay: '160ms' }}
+                    />
+                    <span
+                      className="animate-typing-dot h-2 w-2 rounded-full bg-[var(--accent)]"
+                      style={{ animationDelay: '320ms' }}
+                    />
+                  </div>
                 </div>
               )}
 
               {error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+                <p className="animate-msg-in rounded-2xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
                   {error}
                 </p>
               )}
+
+              <div ref={messagesEndRef} />
             </div>
 
-            {/* Campo de pergunta */}
+            {/* Caixa de texto caprichada */}
             <form
               onSubmit={handleFormSubmit}
               className="flex items-center gap-2 border-t border-[var(--accent-border)] bg-white p-3"
@@ -485,8 +540,8 @@ export function LullyModal({
               <input
                 id="input-lully-chat"
                 type="text"
-                className="input-abnt !min-h-[44px]"
-                placeholder="Pergunte algo para a Lully..."
+                className="input-abnt !min-h-[46px] !rounded-full !bg-[var(--canvas-bg)] !px-4"
+                placeholder="Converse ou peça ajuda pra Lully..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
               />
@@ -495,7 +550,7 @@ export function LullyModal({
                 id="btn-send-lully"
                 disabled={!input.trim() || loading}
                 aria-label="Enviar mensagem para a Lully"
-                className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
               >
                 <Send className="h-4 w-4" />
               </button>

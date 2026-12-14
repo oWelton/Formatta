@@ -1,4 +1,4 @@
-import { Send, Sparkles, X } from 'lucide-react';
+import { Heart, Send, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const CALLOUT_MESSAGES = [
@@ -7,6 +7,12 @@ const CALLOUT_MESSAGES = [
   'Posso revisar seu texto! 💖',
   'Dúvida na ABNT? Pergunte! 📚',
   'Tô aqui se precisar de ajuda 💕',
+];
+
+const QUICK_CHIPS = [
+  { label: '✨ Melhorar texto', prompt: 'Como posso deixar minha introdução mais formal e acadêmica?' },
+  { label: '📚 Citar na ABNT', prompt: 'Como faço uma citação direta e indireta nas normas ABNT?' },
+  { label: '💡 Ideias pra começar', prompt: 'Me dê ideias de tópicos para escrever neste trabalho.' },
 ];
 
 interface MascotWalkerProps {
@@ -47,7 +53,6 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
     function scheduleNextMove(delayMs: number) {
       timerId = window.setTimeout(() => {
         if (cancelled) return;
-        // Pausa a caminhada enquanto o usuário está digitando na caixinha rápida
         if (quickBoxOpenRef.current) {
           scheduleNextMove(2000);
           return;
@@ -103,6 +108,10 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
     setShowQuickBox((prev) => !prev);
   }
 
+  function handlePetLully() {
+    setJumpKey((k) => k + 1);
+  }
+
   function handleQuickSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = quickText.trim();
@@ -116,35 +125,69 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
     <div className="pointer-events-none fixed inset-x-0 bottom-[78px] z-30 mx-auto max-w-2xl">
       {/* Caixinha de texto rápida ao clicar no balão ou na Lully */}
       {showQuickBox && (
-        <div className="pointer-events-auto mx-4 mb-2 animate-celebrate rounded-3xl border border-[var(--accent-border-strong)] bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
-          <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="pointer-events-auto mx-4 mb-2 animate-msg-in rounded-3xl border-2 border-[var(--accent-border-strong)] bg-white/95 p-4 shadow-[0_14px_34px_-8px_rgba(236,72,153,0.28)] backdrop-blur-md">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <img
                 src="/mascot.png"
                 alt="Lully"
-                className="h-7 w-7 rounded-xl object-contain"
+                className="h-8 w-8 animate-bunny-idle rounded-2xl bg-[var(--accent-soft)] p-0.5 object-contain"
               />
-              <span className="text-xs font-extrabold text-[var(--accent-deep)]">
-                Oi! Como posso te ajudar? 💖
-              </span>
+              <div>
+                <p className="text-xs font-extrabold text-[var(--accent-deep)]">
+                  Oi! Como posso te ajudar? 💖
+                </p>
+                <p className="text-[10px] text-[#6B7280]">
+                  Digite abaixo ou escolha uma opção rápida
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowQuickBox(false)}
-              aria-label="Fechar caixinha da Lully"
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B7280] hover:bg-[var(--accent-soft)]"
-            >
-              <X className="h-4 w-4" />
-            </button>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handlePetLully}
+                title="Fazer carinho na Lully"
+                aria-label="Fazer carinho na Lully"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] transition hover:scale-110 active:scale-90"
+              >
+                <Heart className="h-4 w-4 fill-[var(--accent)]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowQuickBox(false)}
+                aria-label="Fechar caixinha da Lully"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#6B7280] hover:bg-[var(--accent-soft)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
-          <form onSubmit={handleQuickSubmit} className="space-y-2">
+          {/* Atalhos fofinhos de 1 toque */}
+          <div className="mb-2.5 flex flex-wrap gap-1.5">
+            {QUICK_CHIPS.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => {
+                  setShowQuickBox(false);
+                  onOpenLully(chip.prompt);
+                }}
+                className="rounded-full border border-[var(--accent-border-strong)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-mid)] transition hover:scale-[1.03] active:scale-95"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleQuickSubmit} className="space-y-2.5">
             <textarea
               id="input-lully-quick-ask"
               rows={2}
               autoFocus
-              className="input-abnt !min-h-[64px] resize-none !py-2 text-sm"
-              placeholder="Pergunte algo ou peça ajuda (ex: Melhore minha introdução...)"
+              className="input-abnt !min-h-[68px] resize-none !rounded-2xl !bg-[var(--canvas-bg)] !py-2.5 text-sm"
+              placeholder="Pergunte algo ou peça ajuda com seu trabalho..."
               value={quickText}
               onChange={(e) => setQuickText(e.target.value)}
             />
@@ -155,7 +198,7 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
                   setShowQuickBox(false);
                   onOpenLully();
                 }}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[var(--accent-mid)] hover:bg-[var(--accent-soft)]"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[var(--accent-mid)] transition hover:bg-[var(--accent-soft)]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Abrir chat completo</span>
@@ -165,7 +208,7 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
                 type="submit"
                 id="btn-lully-quick-send"
                 disabled={!quickText.trim()}
-                className="btn-primary !min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold"
+                className="btn-primary !min-h-[38px] inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Perguntar</span>
@@ -184,13 +227,13 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
           }}
           className="absolute bottom-0 flex flex-col items-center"
         >
-          {/* Balãozinho clicável chamando o usuário */}
+          {/* Balãozinho clicável flutuante chamando o usuário */}
           {message && !showQuickBox && (
             <button
               type="button"
               id="btn-lully-bubble"
               onClick={handleOpenQuickBox}
-              className="pointer-events-auto animate-celebrate relative mb-1.5 whitespace-nowrap rounded-2xl border border-[var(--accent-border-strong)] bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[var(--accent-deep)] shadow-md transition hover:scale-105 active:scale-95"
+              className="pointer-events-auto animate-bubble-float relative mb-1.5 whitespace-nowrap rounded-2xl border border-[var(--accent-border-strong)] bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[var(--accent-deep)] shadow-[0_6px_16px_-4px_rgba(236,72,153,0.28)] transition hover:scale-105 active:scale-95"
             >
               {message}
               <span
@@ -200,24 +243,43 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
             </button>
           )}
 
-          {/* Coraçãozinho ao tocar */}
+          {/* Explosão de coraçõezinhos ao tocar / fazer carinho */}
           {jumpKey > 0 && (
-            <span
+            <div
               key={jumpKey}
-              className="animate-confetti-rise pointer-events-none absolute -top-2 text-base select-none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-3 flex items-center justify-center"
             >
-              💖
-            </span>
+              {[
+                { symbol: '💖', x: '-22px', rot: '-18deg' },
+                { symbol: '✨', x: '0px', rot: '0deg' },
+                { symbol: '💕', x: '22px', rot: '18deg' },
+              ].map((h, idx) => (
+                <span
+                  key={idx}
+                  className="animate-confetti-rise absolute text-sm select-none"
+                  style={
+                    {
+                      '--burst-x': h.x,
+                      '--burst-rot': h.rot,
+                      animationDelay: `${idx * 40}ms`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {h.symbol}
+                </span>
+              ))}
+            </div>
           )}
 
-          {/* Coelhinha andando/pulando */}
+          {/* Coelhinha andando/pulando/abanando */}
           <button
             type="button"
             id="btn-open-lully"
             onClick={handleOpenQuickBox}
             aria-label="Abrir caixinha de ajuda da Lully"
             title="Conversar com a Lully"
-            className="pointer-events-auto cursor-pointer select-none focus:outline-none"
+            className="pointer-events-auto cursor-pointer select-none transition active:scale-90 focus:outline-none"
           >
             <div
               style={{
@@ -228,12 +290,14 @@ export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
               <img
                 src="/mascot.png"
                 alt=""
-                className={`h-14 w-14 object-contain drop-shadow-[0_4px_8px_rgba(236,72,153,0.28)] ${
+                className={`h-14 w-14 object-contain drop-shadow-[0_4px_10px_rgba(236,72,153,0.32)] ${
                   jumpKey > 0 && !isWalking
                     ? 'animate-bunny-jump'
                     : isWalking
                       ? 'animate-bunny-hop'
-                      : 'animate-bunny-idle'
+                      : message
+                        ? 'animate-bunny-wiggle'
+                        : 'animate-bunny-idle'
                 }`}
               />
             </div>
