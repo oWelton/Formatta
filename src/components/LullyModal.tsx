@@ -307,6 +307,32 @@ export function LullyModal({
               <Lightbulb className="h-3.5 w-3.5" />
               <span>Modelo pronto</span>
             </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                const sec = doc.sections.find((s) => s.id === selectedSectionId);
+                void sendPrompt(
+                  'Analisar seção',
+                  `🔍 Raio-X de "${sec?.title ?? 'Seção'}"`,
+                  undefined,
+                  sec?.id,
+                );
+              }}
+              className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
+            >
+              <span>🔍 Raio-X</span>
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                void sendPrompt('Quais conectivos posso usar?', '📚 Conectivos');
+              }}
+              className="btn-soft !min-h-[36px] inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
+            >
+              <span>📚 Conectivos</span>
+            </button>
           </div>
         </div>
 
