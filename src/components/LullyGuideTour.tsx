@@ -31,14 +31,14 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'welcome',
     badge: 'Passo 1 de 4',
-    title: 'Oi! Eu sou a Lully, sua guia 💖',
+    title: 'Oi! Eu sou a Lully 💖',
     icon: Sparkles,
     speech:
-      'Vou te mostrar em 4 passinhos rápidos como fazer seu trabalho acadêmico na ABNT sem complicação e 100% pelo celular!',
+      'Fui criada com muito carinho pelo Welton para ser a sua guia e ajudante aqui no Formatta! Meu intuito é tirar todo o peso das normas ABNT das suas costas.',
     tips: [
-      'Você não precisa saber nenhuma regra difícil da ABNT — eu e o Formatta fazemos tudo sozinhos.',
-      'Tudo fica salvo automaticamente no seu celular, mesmo sem internet.',
-      'Se precisar de ajuda a qualquer hora, é só tocar em mim aqui no cantinho direito!',
+      'O Welton me criou para transformar relatórios, trabalhos e slides em algo rápido, fofo e sem estresse — direto pelo celular.',
+      'Eu cuido da formatação ABNT (margens, capa, sumário, referências e medidas) para você focar só no conteúdo.',
+      'Sempre que quiser aprender uma tela ou pedir ajuda no texto, é só tocar em mim aqui no cantinho direito!',
     ],
   },
   {

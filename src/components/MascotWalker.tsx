@@ -4,8 +4,8 @@ import type { TabId } from '../types/document';
 
 const TAB_CALLOUT_MESSAGES: Record<TabId, string[]> = {
   capa: [
-    '1️⃣ Comece preenchendo a Capa aqui! 💖',
-    'Eu salvo seus dados pros próximos trabalhos ✨',
+    'Oi! Sou a Lully, criada pelo Welton 💖 Comece aqui!',
+    'Fui feita pra deixar seus trabalhos fáceis ✨',
     'Dúvida de como usar? Toque em mim! 🎀',
   ],
   escrever: [
@@ -172,10 +172,10 @@ export function MascotWalker({
               />
               <div>
                 <p className="text-xs font-extrabold text-[var(--accent-deep)]">
-                  Oi! Eu sou a Lully, sua guia 💖
+                  Oi! Eu sou a Lully, criada pelo Welton 💖
                 </p>
                 <p className="text-[10px] text-[#6B7280]">
-                  Aprenda a usar o app ou tire dúvidas comigo
+                  Sua guia pra deixar tudo na ABNT sem estresse
                 </p>
               </div>
             </div>
