@@ -297,10 +297,59 @@
   pointer-events: none;
 }
 
+@keyframes bunnyHop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg) scaleY(1);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg) scaleY(1.04);
+  }
+}
+
+.animate-bunny-hop {
+  animation: bunnyHop 0.65s ease-in-out infinite;
+}
+
+@keyframes bunnyIdle {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.02);
+  }
+}
+
+.animate-bunny-idle {
+  animation: bunnyIdle 2.2s ease-in-out infinite;
+}
+
+@keyframes bunnyHappyJump {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-18px) scale(1.12) rotate(-6deg);
+  }
+  65% {
+    transform: translateY(-6px) scale(1.06) rotate(6deg);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-bunny-jump {
+  animation: bunnyHappyJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-heart,
   .animate-orb,
   .animate-heartbeat,
+  .animate-bunny-hop,
+  .animate-bunny-idle,
   .btn-shimmer::after {
     animation: none !important;
   }

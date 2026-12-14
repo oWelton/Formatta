@@ -4,6 +4,7 @@ import { CoverTab } from './components/CoverTab';
 import { CuteBackground } from './components/CuteBackground';
 import { DocumentsDrawer } from './components/DocumentsDrawer';
 import { Header } from './components/Header';
+import { MascotWalker } from './components/MascotWalker';
 import { OnboardingModal } from './components/OnboardingModal';
 import { PdfReadyTab } from './components/PdfReadyTab';
 import { WriteTab } from './components/WriteTab';
@@ -401,6 +402,8 @@ export function App() {
           )}
         </div>
       </main>
+
+      <MascotWalker />
 
       <BottomNav
         activeTab={activeTab}

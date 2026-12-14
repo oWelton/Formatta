@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'logo.png', 'icon-192.png', 'icon-512.png', 'fonts/*.ttf'],
+      includeAssets: ['favicon.svg', 'logo.png', 'mascot.png', 'icon-192.png', 'icon-512.png', 'fonts/*.ttf'],
       manifest: {
         name: 'Formatta — Trabalhos Acadêmicos ABNT',
         short_name: 'Formatta',
