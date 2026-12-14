@@ -4,6 +4,7 @@ import { CoverTab } from './components/CoverTab';
 import { CuteBackground } from './components/CuteBackground';
 import { DocumentsDrawer } from './components/DocumentsDrawer';
 import { Header } from './components/Header';
+import { LullyModal } from './components/LullyModal';
 import { MascotWalker } from './components/MascotWalker';
 import { OnboardingModal } from './components/OnboardingModal';
 import { PdfReadyTab } from './components/PdfReadyTab';
@@ -54,6 +55,7 @@ export function App() {
     'sec_intro',
   );
   const [showDocsDrawer, setShowDocsDrawer] = useState(false);
+  const [showLully, setShowLully] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(
     () => !hasSeenOnboarding(),
   );
@@ -403,7 +405,7 @@ export function App() {
         </div>
       </main>
 
-      <MascotWalker />
+      <MascotWalker onOpenLully={() => setShowLully(true)} />
 
       <BottomNav
         activeTab={activeTab}
@@ -423,6 +425,32 @@ export function App() {
           onDelete={handleDeleteDocument}
           onExportBackup={handleExportBackup}
           onImportBackup={handleImportBackup}
+        />
+      )}
+
+      {showLully && (
+        <LullyModal
+          document={doc}
+          onClose={() => setShowLully(false)}
+          onApplyToSection={(sectionId, newText) => {
+            updateActiveDoc((prev) => ({
+              ...prev,
+              sections: prev.sections.map((s) =>
+                s.id === sectionId ? { ...s, content: newText } : s,
+              ),
+            }));
+          }}
+          onApplyToAbstract={(patch) => {
+            updateActiveDoc((prev) => ({
+              ...prev,
+              abstract: {
+                enabled: Boolean(prev.abstract?.enabled),
+                text: prev.abstract?.text ?? '',
+                keywords: prev.abstract?.keywords ?? '',
+                ...patch,
+              },
+            }));
+          }}
         />
       )}
 

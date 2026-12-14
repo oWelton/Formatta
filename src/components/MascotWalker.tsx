@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
 const CUTE_MESSAGES = [
-  'Você consegue! 💖',
-  'ABNT tá facinho ✨',
+  'Oi! Sou a Lully 💖',
+  'Toque em mim se precisar! ✨',
   'Bebe água 🌸',
   'Vai arrasar! 📚',
   'Tô torcendo por você 💕',
-  'Falta pouco! 🎀',
+  'ABNT tá facinho! 🎀',
 ];
 
-export function MascotWalker() {
+interface MascotWalkerProps {
+  onOpenLully: () => void;
+}
+
+export function MascotWalker({ onOpenLully }: MascotWalkerProps) {
   const [posX, setPosX] = useState(14);
   const [facingRight, setFacingRight] = useState(true);
   const [isWalking, setIsWalking] = useState(true);
@@ -27,7 +31,6 @@ export function MascotWalker() {
       timerId = window.setTimeout(() => {
         if (cancelled) return;
         const current = posRef.current;
-        // Escolhe um novo ponto entre 8% e 78% da largura
         let next = 8 + Math.round(Math.random() * 70);
         if (Math.abs(next - current) < 18) {
           next = current > 45 ? 12 : 74;
@@ -37,12 +40,10 @@ export function MascotWalker() {
         posRef.current = next;
         setPosX(next);
 
-        // Para de andar após o deslocamento (~3.4s) e descansa
         window.setTimeout(() => {
           if (cancelled) return;
           setIsWalking(false);
 
-          // Ocasionalmente mostra um balãozinho fofo ao parar
           if (Math.random() < 0.35) {
             const pick =
               CUTE_MESSAGES[Math.floor(Math.random() * CUTE_MESSAGES.length)];
@@ -73,15 +74,7 @@ export function MascotWalker() {
 
   function handleTapMascot() {
     setJumpKey((k) => k + 1);
-    const pick =
-      CUTE_MESSAGES[Math.floor(Math.random() * CUTE_MESSAGES.length)];
-    setMessage(pick);
-    if (msgTimerRef.current !== null) {
-      window.clearTimeout(msgTimerRef.current);
-    }
-    msgTimerRef.current = window.setTimeout(() => {
-      setMessage(null);
-    }, 3200);
+    onOpenLully();
   }
 
   return (
@@ -119,9 +112,10 @@ export function MascotWalker() {
           {/* Coelhinha andando/pulando */}
           <button
             type="button"
-            tabIndex={-1}
+            id="btn-open-lully"
             onClick={handleTapMascot}
-            aria-label="Mascote Formatta"
+            aria-label="Abrir assistente Lully"
+            title="Conversar com a Lully"
             className="pointer-events-auto cursor-pointer select-none focus:outline-none"
           >
             <div
