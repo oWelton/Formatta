@@ -47,16 +47,16 @@ export function BottomNav({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-bold transition ${
+              className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-xs font-bold transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  ? 'scale-[1.03] bg-[var(--accent-soft)] text-[var(--accent)] shadow-xs'
                   : 'text-[#6B7280] hover:bg-[#FFF9FB] hover:text-[#1F2937]'
               }`}
             >
               <div className="relative flex items-center justify-center">
                 <Icon
-                  className={`h-5 w-5 transition-transform ${
-                    isActive ? 'scale-110 stroke-[2.3]' : 'stroke-[1.9]'
+                  className={`h-5 w-5 transition-transform duration-300 ${
+                    isActive ? 'scale-115 -translate-y-0.5 stroke-[2.3]' : 'stroke-[1.9]'
                   }`}
                 />
                 {tab.badge && (
